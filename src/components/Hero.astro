@@ -31,18 +31,19 @@ const factFills = ['bg-yellow', 'bg-green', 'bg-white'];
       </p>
 
       <!-- Fact strip: bordered cells that share their borders. -->
-      <ul class="mt-8 grid grid-cols-2 border-t-[3px] border-l-[3px] border-ink sm:inline-grid sm:grid-flow-col sm:grid-cols-none">
+      <!-- On wider screens every fact gets an equal share of the full text-column width. -->
+      <ul class="mt-8 grid grid-cols-2 border-t-[3px] border-l-[3px] border-ink shadow-brut sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {
           person.heroFacts.map((fact, i) => (
             <li
               class:list={[
                 // On phones (2 columns) an odd last cell stretches across, so the grid has no hole.
-                'border-r-[3px] border-b-[3px] border-ink px-3 py-2 last:odd:col-span-2 sm:last:odd:col-span-1',
+                'border-r-[3px] border-b-[3px] border-ink px-4 py-3 last:odd:col-span-2 sm:last:odd:col-span-1 md:px-5 md:py-4',
                 factFills[i % factFills.length],
               ]}
             >
-              <span class="font-mono text-sm font-bold">{fact.value}</span>
-              <span class="label ml-1 text-xs">{fact.label}</span>
+              <span class="block font-display text-2xl leading-none font-black md:text-3xl">{fact.value}</span>
+              <span class="label mt-1.5 block text-xs md:text-sm">{fact.label}</span>
             </li>
           ))
         }
