@@ -37,6 +37,7 @@ Open it, edit the text, save. If `npm run dev` is running, the browser updates i
 - **New project:** copy an object in `projects`. `pipeline` is the row of connected boxes.
   To add a GitHub or demo button, add `links: [{ label: 'Code', href: 'https://…' }]`.
 - **Big numbers in About:** the `stats` list.
+- **Hero headline and fact strip:** `headline` and `heroFacts` in `person`.
 - **The "route me" box:** the `routes` list at the bottom. Each `pattern` is a regular
   expression; the first one that matches what the visitor typed wins.
 - **Page title and Google snippet:** `seoTitle` and `seoDescription` in `person`.
@@ -50,8 +51,9 @@ If you mistype a field name, `npm run build` stops with an error that names the 
 | File                           | What it is                                                                     |
 | ------------------------------ | ------------------------------------------------------------------------------ |
 | `src/pages/index.astro`        | The page layout: arranges the sections                                         |
+| `src/components/Nav.astro`     | The sticky top bar                                                             |
 | `src/components/Hero.astro`    | The first screen                                                               |
-| `src/components/Section.astro` | The bordered "node" box each section sits in                                   |
+| `src/components/Section.astro` | Section wrapper: numbered label, thick rule, big heading                       |
 | `src/components/RouteBox.astro`| The "route me" search box and section links                                    |
 | `src/layouts/Base.astro`       | `<head>`: title, description, social-share tags, JSON-LD                       |
 | `src/styles/global.css`        | Colours, fonts, shadows, the button "press" effect                             |
@@ -61,15 +63,17 @@ If you mistype a field name, `npm run build` stops with an error that names the 
 
 ### Colours (all pass WCAG AA)
 
-Accents are only ever background fills, never text colour on the paper background.
+Red does almost all the accent work. Yellow and blue appear in one or two places each.
 
-| Name   | Hex       | Text on it                                 |
-| ------ | --------- | ------------------------------------------ |
-| paper  | `#F6F1E7` | ink, 16.8:1                                |
-| yellow | `#FFD23F` | ink, 13.1:1                                |
-| green  | `#2EC27E` | ink, 8.2:1                                 |
-| pink   | `#FF6B9A` | ink, 7.0:1                                 |
-| blue   | `#3A5BFF` | **white only**, 5.1:1 (ink fails at 3.7:1) |
+| Name   | Hex       | Where it's used                  | Contrast                                         |
+| ------ | --------- | -------------------------------- | ------------------------------------------------ |
+| paper  | `#F3EFE6` | background                       | ink on paper 16.3:1                              |
+| ink    | `#141210` | text, borders, shadows           |                                                  |
+| red    | `#C8261B` | labels, buttons, bullets, dates  | red text on paper 4.9:1, white on red 5.6:1      |
+| yellow | `#FFD23F` | "Go" button, text selection      | ink on yellow 12.9:1 (never yellow text)         |
+| blue   | `#3A5BFF` | focus ring, "Product Owner" tag  | **white text only**, 5.1:1 (ink fails at 3.7:1)  |
+
+If you change the red, keep it dark enough to pass 4.5:1 as text on the paper.
 
 ## Deploy to Netlify
 

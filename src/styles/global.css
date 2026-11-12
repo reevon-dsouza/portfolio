@@ -2,21 +2,22 @@
 
 /*
   Design tokens. Tailwind turns each of these into classes, e.g.
-  --color-pink → bg-pink, --shadow-brut → shadow-brut, --font-display → font-display.
+  --color-red → bg-red / text-red, --shadow-brut → shadow-brut, --font-mono → font-mono.
 
-  Contrast rules (WCAG AA), checked for every pair:
-  - ink on paper: 16.8:1
-  - ink on yellow 13.1:1, ink on green 8.2:1, ink on pink 7.0:1
-  - WHITE on blue 5.1:1  (ink on blue is only 3.7:1, so never put black text on blue)
-  - Accents are only ever used as background fills, never as text colour on paper
-    (yellow, pink and green all fail as text on paper).
+  One loud accent (red) does almost all the work; yellow and blue are used sparingly.
+  Contrast (WCAG AA), checked for every pair we use:
+  - ink on paper ................ 16.3:1
+  - red text on paper ........... 4.9:1   (labels, dates, bullet squares)
+  - white text on red ........... 5.6:1   (buttons, the headline highlight)
+  - ink on yellow ............... 12.9:1
+  - white text on blue .......... 5.1:1   (never ink on blue: 3.7:1 fails)
+  - yellow is never used as text on paper (1.3:1).
 */
 @theme {
-  --color-paper: #f6f1e7;
-  --color-ink: #111111;
+  --color-paper: #f3efe6;
+  --color-ink: #141210;
+  --color-red: #c8261b;
   --color-yellow: #ffd23f;
-  --color-pink: #ff6b9a;
-  --color-green: #2ec27e;
   --color-blue: #3a5bff;
 
   --font-display: var(--font-archivo);
@@ -26,7 +27,6 @@
   /* Hard shadows: offset, zero blur. */
   --shadow-brut-sm: 3px 3px 0 0 var(--color-ink);
   --shadow-brut: 6px 6px 0 0 var(--color-ink);
-  --shadow-brut-lg: 10px 10px 0 0 var(--color-ink);
 }
 
 @layer base {
@@ -34,17 +34,16 @@
     background: var(--color-paper);
     color: var(--color-ink);
     scroll-behavior: smooth;
-    /* Keeps jump targets from hiding under the top edge. */
-    scroll-padding-top: 1.5rem;
+    /* Jump targets land below the sticky top bar instead of under it. */
+    scroll-padding-top: 5rem;
   }
 
   body {
     font-family: var(--font-sans);
-    /* The visible grid: graph paper made from two hard-edged line patterns. */
-    background-image:
-      linear-gradient(to right, rgb(17 17 17 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(17 17 17 / 0.07) 1px, transparent 1px);
-    background-size: 32px 32px;
+    /* The visible grid: faint vertical column lines, like a layout grid left switched on. */
+    background-image: linear-gradient(to right, rgb(20 18 16 / 0.06) 1px, transparent 1px);
+    background-size: 96px 100%;
+    background-position: center top;
   }
 
   /* One clearly visible focus style for every link, button and input. */
@@ -85,6 +84,33 @@
   &:active {
     transform: translate(6px, 6px);
     box-shadow: none;
+  }
+}
+
+/* Small uppercase label used for section numbers, dates and metadata. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Square red bullet for lists. */
+@utility square-list {
+  & > li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  & > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-red);
   }
 }
 

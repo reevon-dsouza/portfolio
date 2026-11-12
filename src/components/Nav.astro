@@ -1,0 +1,49 @@
+---
+/**
+ * Sticky top bar: wordmark on the left, section links as bordered cells,
+ * and one red call-to-action. On phones only the wordmark and the action show;
+ * the section links live in the hero's route box instead.
+ */
+import { person } from '../data/resume';
+
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#education', label: 'Education' },
+];
+
+// The cells share one border style; ':focus-visible' gets an inset ring so it isn't clipped.
+const cell = 'label flex items-center border-l-[3px] border-ink px-4 hover:bg-ink hover:text-paper focus-visible:-outline-offset-4';
+---
+
+<nav aria-label="Main" class="sticky top-0 z-40 border-b-[3px] border-ink bg-paper">
+  <div class="mx-auto flex h-14 max-w-6xl items-stretch md:h-16">
+    <a
+      href="#top"
+      class="flex items-center gap-2 pr-4 pl-4 font-display text-lg font-black tracking-tight uppercase focus-visible:-outline-offset-4 md:pl-8"
+    >
+      <span aria-hidden="true" class="inline-block h-3.5 w-3.5 bg-red"></span>
+      {person.firstName}
+      <span class="sr-only">{person.lastName}, back to top</span>
+    </a>
+    <ul class="ml-auto hidden lg:flex">
+      {
+        links.map((l) => (
+          <li class="flex">
+            <a href={l.href} class={cell}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a
+      href="#contact"
+      class="label ml-auto flex items-center border-l-[3px] border-ink bg-red px-4 text-white hover:bg-ink focus-visible:-outline-offset-4 md:px-6 lg:ml-0"
+    >
+      Get in touch
+    </a>
+  </div>
+</nav>

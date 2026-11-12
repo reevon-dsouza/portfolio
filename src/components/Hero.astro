@@ -1,47 +1,61 @@
 ---
-/** First screen: name, role, one-line pitch, two actions and the route-me box. */
-import { person } from '../data/resume';
+/** First screen: name + role chip, statement headline, facts, actions and the route box. */
+import { person, socials } from '../data/resume';
 import RouteBox from './RouteBox.astro';
 
-// Each sticker gets its own colour and tilt, so they look stuck on by hand.
-const stickerStyles = ['bg-pink -rotate-3', 'bg-green rotate-2'];
+const { before, highlight, after } = person.headline;
+const external = { rel: 'noopener noreferrer' };
 ---
 
-<header class="pt-8 md:pt-14">
-  <ul class="flex flex-wrap gap-3" aria-label="Quick facts">
-    {
-      person.stickers.map((text, i) => (
-        <li class:list={['border-[3px] border-ink px-3 py-1 font-mono text-sm font-bold shadow-brut-sm', stickerStyles[i % stickerStyles.length]]}>
-          {text}
-        </li>
-      ))
-    }
-  </ul>
-
-  <!-- Each part of the name is on its own line, so the heading is the same
-       height before and after the web font loads (no layout shift). -->
-  <h1 class="mt-8 font-display leading-[0.85] font-black tracking-tight uppercase [font-stretch:125%]">
-    <span class="block text-[clamp(3rem,15.5vw,12rem)]">{person.firstName}</span>
-    <span class="my-2 block font-mono text-base font-bold tracking-normal normal-case [font-stretch:100%] md:text-xl">
-      {person.middleName}
+<header class="pt-12 md:pt-20">
+  <!-- The h1 holds both the name and the statement, so search engines read them together. -->
+  <h1 class="font-display">
+    <span class="label inline-flex items-center gap-2 bg-ink px-3 py-1.5 text-paper">
+      <span aria-hidden="true" class="inline-block h-2 w-2 bg-red"></span>
+      {person.name} · {person.role}
     </span>
-    <span class="block text-[clamp(3rem,15.5vw,12rem)]">{person.lastName}</span>
+    <span
+      class="mt-6 block text-[clamp(2.6rem,8.5vw,7rem)] leading-[0.92] font-black tracking-tight uppercase md:mt-8"
+    >
+      {before}
+      <span class="inline-block bg-red px-[0.12em] text-white">{highlight}</span>{after}
+    </span>
   </h1>
 
-  <div class="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-    <div class="lg:col-span-6">
-      <p class="inline-block -rotate-1 bg-ink px-3 py-1.5 font-display text-xl font-extrabold text-paper md:text-3xl">
-        {person.role}
+  <div class="mt-10 grid grid-cols-1 gap-12 md:mt-12 lg:grid-cols-12 lg:items-start">
+    <div class="lg:col-span-7">
+      <p class="max-w-[44ch] text-lg leading-relaxed md:text-xl">
+        I’m {person.firstName} {person.lastName}. {person.pitch}
       </p>
-      <p class="mt-6 max-w-[34ch] text-lg leading-snug font-medium md:text-2xl">{person.pitch}</p>
+
+      <!-- Fact strip: bordered cells that share their borders. -->
+      <ul class="mt-8 grid grid-cols-2 border-t-[3px] border-l-[3px] border-ink sm:inline-grid sm:grid-flow-col sm:grid-cols-none">
+        {
+          person.heroFacts.map((fact) => (
+            <li class="border-r-[3px] border-b-[3px] border-ink bg-paper px-3 py-2">
+              <span class="font-mono text-sm font-bold text-red">{fact.value}</span>
+              <span class="label ml-1 text-xs">{fact.label}</span>
+            </li>
+          ))
+        }
+      </ul>
 
       <div class="mt-8 flex flex-wrap gap-4">
-        <a href={`mailto:${person.email}`} class="press bg-yellow px-5 py-3 font-mono font-bold">Email me</a>
-        <a href="#experience" class="press bg-white px-5 py-3 font-mono font-bold">See the work</a>
+        <a href="#experience" class="press label bg-red px-5 py-3 text-white">
+          See the work <span aria-hidden="true">→</span>
+        </a>
+        <a href={`mailto:${person.email}`} class="press label bg-paper px-5 py-3">Email me</a>
+        {
+          socials.map((s) => (
+            <a href={s.href} {...external} class="press label bg-paper px-4 py-3">
+              {s.label}
+            </a>
+          ))
+        }
       </div>
     </div>
 
-    <div class="lg:col-span-5 lg:col-start-8 lg:-mt-6 lg:rotate-1">
+    <div class="lg:col-span-5">
       <RouteBox />
     </div>
   </div>

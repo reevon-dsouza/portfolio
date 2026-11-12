@@ -47,6 +47,8 @@ export interface Project {
 
 export interface Stat {
   value: string;
+  /** Optional unit shown in red after the number, e.g. "ms" or "%". */
+  unit?: string;
   label: string;
 }
 
@@ -84,8 +86,20 @@ export const person = {
   pitch: 'I build LLM apps that route, retrieve and stream: multi-agent systems, RAG pipelines and the APIs behind them.',
   location: 'India',
   email: 'reevon2004@gmail.com',
-  /** Short tags stuck onto the hero. */
-  stickers: ['CS (AI & ML) · Class of 2026', 'Now: SWE Intern @ Vyom-ni'],
+  /**
+   * The big hero headline. `highlight` is shown on a red block.
+   * Keep the whole thing short: it should fit on two lines on a laptop.
+   */
+  headline: { before: 'I build agents that', highlight: 'route', after: '.' },
+  /** The small facts in the bordered strip under the hero text. */
+  heroFacts: [
+    { value: '<1 ms', label: 'routing' },
+    { value: '159', label: 'tests passing' },
+    { value: '2026', label: 'CS (AI & ML) grad' },
+    { value: '8.01', label: 'CGPA' },
+  ],
+  /** Big statement on the left of the About section. */
+  aboutStatement: 'LLM apps, end to end: agents, retrieval and the APIs that serve them.',
   /** Used for the page <title> and search-engine description. */
   seoTitle: 'Reevon Dsouza · AI/ML Software Engineer',
   seoDescription:
@@ -103,11 +117,11 @@ export const about: string[] = [
   'Right now I’m a Software Engineering Intern at Vyom-ni. Before that, I was a research intern at NITK Surathkal.',
 ];
 
-/** Big numbers, all from real work at Vyom-ni. */
+/** Big numbers in the About section, all from real work at Vyom-ni. */
 export const stats: Stat[] = [
-  { value: '<1 ms', label: 'routing for common queries, down from ~1.2 s' },
-  { value: '−26%', label: 'backend code after a multi-agent rebuild' },
-  { value: '159', label: 'new tests, all passing, on an SEO platform' },
+  { value: '<1', unit: 'ms', label: 'Routing for common queries, down from ~1.2 s' },
+  { value: '−26', unit: '%', label: 'Backend code after a multi-agent rebuild' },
+  { value: '11K', unit: '+', label: 'Lines shipped on an SEO product in one month' },
   { value: '43', label: 'pytest cases guarding a client chatbot' },
 ];
 

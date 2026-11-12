@@ -13,7 +13,9 @@ import { person } from '../data/resume';
 // satori can't read WOFF2, so it uses the static WOFF files from @fontsource/archivo.
 const fontPath = (weight: number) => `node_modules/@fontsource/archivo/files/archivo-latin-${weight}-normal.woff`;
 
-const ink = '#111111';
+const ink = '#141210';
+const paper = '#f3efe6';
+const red = '#c8261b';
 const box = (bg: string, extra: Record<string, unknown> = {}) => ({
   background: bg,
   border: `6px solid ${ink}`,
@@ -35,7 +37,7 @@ export const GET: APIRoute = async () => {
           flexDirection: 'column',
           justifyContent: 'flex-start',
           padding: '64px',
-          background: '#f6f1e7',
+          background: paper,
           fontFamily: 'Archivo',
           color: ink,
         },
@@ -43,20 +45,12 @@ export const GET: APIRoute = async () => {
           {
             type: 'div',
             props: {
-              style: { display: 'flex', gap: '20px' },
-              children: person.stickers.map((text, i) => ({
-                type: 'div',
-                props: {
-                  style: box(i ? '#2ec27e' : '#ff6b9a', {
-                    padding: '8px 18px',
-                    fontSize: '30px',
-                    fontWeight: 500,
-                    transform: `rotate(${i ? 2 : -2}deg)`,
-                    boxShadow: `6px 6px 0 0 ${ink}`,
-                  }),
-                  children: text,
-                },
-              })),
+              // Black label chip with a red square, like the site's hero.
+              style: { display: 'flex', alignItems: 'center', alignSelf: 'flex-start', gap: '14px', background: ink, color: paper, padding: '10px 20px', fontSize: '28px', fontWeight: 500 },
+              children: [
+                { type: 'div', props: { style: { width: '14px', height: '14px', background: red } } },
+                `${person.role.toUpperCase()} · ${person.location.toUpperCase()}`,
+              ],
             },
           },
           {
@@ -72,8 +66,8 @@ export const GET: APIRoute = async () => {
           {
             type: 'div',
             props: {
-              style: box('#ffd23f', { display: 'flex', alignSelf: 'flex-start', marginTop: '40px', padding: '12px 26px', fontSize: '44px', fontWeight: 900, lineHeight: 1 }),
-              children: person.role,
+              style: box(red, { display: 'flex', alignSelf: 'flex-start', marginTop: '40px', padding: '12px 26px', fontSize: '44px', fontWeight: 900, lineHeight: 1, color: '#ffffff' }),
+              children: `${person.headline.before} ${person.headline.highlight}${person.headline.after}`.toUpperCase(),
             },
           },
         ],
