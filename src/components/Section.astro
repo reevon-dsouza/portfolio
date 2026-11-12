@@ -11,15 +11,25 @@ interface Props {
   /** Small text on the right of the label row, e.g. "2 roles". */
   meta?: string;
   title: string;
+  accent: 'yellow' | 'pink' | 'green' | 'blue';
 }
 
-const { id, index, label, meta, title } = Astro.props;
+const { id, index, label, meta, title, accent } = Astro.props;
+
+// Tailwind needs complete class names written out, so we map instead of building strings.
+// Blue always gets white text: black on blue fails contrast.
+const chip = {
+  yellow: 'bg-yellow text-ink',
+  pink: 'bg-pink text-ink',
+  green: 'bg-green text-ink',
+  blue: 'bg-blue text-white',
+} as const;
 const number = String(index).padStart(2, '0');
 ---
 
 <section id={id} aria-labelledby={`${id}-title`} class="pt-24 md:pt-36">
-  <div class="flex items-baseline justify-between gap-4 border-b-[3px] border-ink pb-3">
-    <p class="label text-red">{number} / {label}</p>
+  <div class="flex items-center justify-between gap-4 border-b-[3px] border-ink pb-3">
+    <p class:list={['label -rotate-1 border-[3px] border-ink px-2 py-0.5 shadow-brut-sm', chip[accent]]}>{number} / {label}</p>
     {meta && <p class="label text-right">{meta}</p>}
   </div>
   <h2

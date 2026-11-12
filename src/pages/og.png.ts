@@ -13,9 +13,9 @@ import { person } from '../data/resume';
 // satori can't read WOFF2, so it uses the static WOFF files from @fontsource/archivo.
 const fontPath = (weight: number) => `node_modules/@fontsource/archivo/files/archivo-latin-${weight}-normal.woff`;
 
-const ink = '#141210';
-const paper = '#f3efe6';
-const red = '#c8261b';
+const ink = '#111111';
+const paper = '#f6f1e7';
+const yellow = '#ffd23f';
 const box = (bg: string, extra: Record<string, unknown> = {}) => ({
   background: bg,
   border: `6px solid ${ink}`,
@@ -45,10 +45,10 @@ export const GET: APIRoute = async () => {
           {
             type: 'div',
             props: {
-              // Black label chip with a red square, like the site's hero.
+              // Black label chip with a yellow square, like the site's hero.
               style: { display: 'flex', alignItems: 'center', alignSelf: 'flex-start', gap: '14px', background: ink, color: paper, padding: '10px 20px', fontSize: '28px', fontWeight: 500 },
               children: [
-                { type: 'div', props: { style: { width: '14px', height: '14px', background: red } } },
+                { type: 'div', props: { style: { width: '14px', height: '14px', background: yellow } } },
                 `${person.role.toUpperCase()} · ${person.location.toUpperCase()}`,
               ],
             },
@@ -66,7 +66,7 @@ export const GET: APIRoute = async () => {
           {
             type: 'div',
             props: {
-              style: box(red, { display: 'flex', alignSelf: 'flex-start', marginTop: '40px', padding: '12px 26px', fontSize: '44px', fontWeight: 900, lineHeight: 1, color: '#ffffff' }),
+              style: box(yellow, { display: 'flex', alignSelf: 'flex-start', marginTop: '40px', padding: '12px 26px', fontSize: '44px', fontWeight: 900, lineHeight: 1 }),
               children: `${person.headline.before} ${person.headline.highlight}${person.headline.after}`.toUpperCase(),
             },
           },

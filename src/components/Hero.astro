@@ -5,20 +5,22 @@ import RouteBox from './RouteBox.astro';
 
 const { before, highlight, after } = person.headline;
 const external = { rel: 'noopener noreferrer' };
+// Each fact cell gets its own accent fill (all pass contrast with black text).
+const factFills = ['bg-yellow', 'bg-pink', 'bg-green', 'bg-white'];
 ---
 
 <header class="pt-12 md:pt-20">
   <!-- The h1 holds both the name and the statement, so search engines read them together. -->
   <h1 class="font-display">
     <span class="label inline-flex items-center gap-2 bg-ink px-3 py-1.5 text-paper">
-      <span aria-hidden="true" class="inline-block h-2 w-2 bg-red"></span>
+      <span aria-hidden="true" class="inline-block h-2 w-2 bg-yellow"></span>
       {person.name} · {person.role}
     </span>
     <span
       class="mt-6 block text-[clamp(2.6rem,8.5vw,7rem)] leading-[0.92] font-black tracking-tight uppercase md:mt-8"
     >
       {before}
-      <span class="inline-block bg-red px-[0.12em] text-white">{highlight}</span>{after}
+      <span class="inline-block -rotate-1 border-[0.06em] border-ink bg-yellow px-[0.12em] shadow-brut">{highlight}</span>{after}
     </span>
   </h1>
 
@@ -31,9 +33,15 @@ const external = { rel: 'noopener noreferrer' };
       <!-- Fact strip: bordered cells that share their borders. -->
       <ul class="mt-8 grid grid-cols-2 border-t-[3px] border-l-[3px] border-ink sm:inline-grid sm:grid-flow-col sm:grid-cols-none">
         {
-          person.heroFacts.map((fact) => (
-            <li class="border-r-[3px] border-b-[3px] border-ink bg-paper px-3 py-2">
-              <span class="font-mono text-sm font-bold text-red">{fact.value}</span>
+          person.heroFacts.map((fact, i) => (
+            <li
+              class:list={[
+                // On phones (2 columns) an odd last cell stretches across, so the grid has no hole.
+                'border-r-[3px] border-b-[3px] border-ink px-3 py-2 last:odd:col-span-2 sm:last:odd:col-span-1',
+                factFills[i % factFills.length],
+              ]}
+            >
+              <span class="font-mono text-sm font-bold">{fact.value}</span>
               <span class="label ml-1 text-xs">{fact.label}</span>
             </li>
           ))
@@ -41,7 +49,7 @@ const external = { rel: 'noopener noreferrer' };
       </ul>
 
       <div class="mt-8 flex flex-wrap gap-4">
-        <a href="#experience" class="press label bg-red px-5 py-3 text-white">
+        <a href="#experience" class="press label bg-yellow px-5 py-3">
           See the work <span aria-hidden="true">→</span>
         </a>
         <a href={`mailto:${person.email}`} class="press label bg-paper px-5 py-3">Email me</a>

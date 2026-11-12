@@ -63,17 +63,15 @@ If you mistype a field name, `npm run build` stops with an error that names the 
 
 ### Colours (all pass WCAG AA)
 
-Red does almost all the accent work. Yellow and blue appear in one or two places each.
+Accents are only ever background fills, never text colour on the paper background.
 
-| Name   | Hex       | Where it's used                  | Contrast                                         |
-| ------ | --------- | -------------------------------- | ------------------------------------------------ |
-| paper  | `#F3EFE6` | background                       | ink on paper 16.3:1                              |
-| ink    | `#141210` | text, borders, shadows           |                                                  |
-| red    | `#C8261B` | labels, buttons, bullets, dates  | red text on paper 4.9:1, white on red 5.6:1      |
-| yellow | `#FFD23F` | "Go" button, text selection      | ink on yellow 12.9:1 (never yellow text)         |
-| blue   | `#3A5BFF` | focus ring, "Product Owner" tag  | **white text only**, 5.1:1 (ink fails at 3.7:1)  |
-
-If you change the red, keep it dark enough to pass 4.5:1 as text on the paper.
+| Name   | Hex       | Text on it                                 |
+| ------ | --------- | ------------------------------------------ |
+| paper  | `#F6F1E7` | ink `#111111`, 16.8:1                      |
+| yellow | `#FFD23F` | ink, 13.1:1                                |
+| green  | `#2EC27E` | ink, 8.2:1                                 |
+| pink   | `#FF6B9A` | ink, 7.0:1                                 |
+| blue   | `#3A5BFF` | **white only**, 5.1:1 (ink fails at 3.7:1) |
 
 ## Deploy to Netlify
 

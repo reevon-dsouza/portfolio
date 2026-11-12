@@ -47,7 +47,7 @@ export interface Project {
 
 export interface Stat {
   value: string;
-  /** Optional unit shown in red after the number, e.g. "ms" or "%". */
+  /** Optional unit shown after the number, e.g. "ms" or "%". */
   unit?: string;
   label: string;
 }
@@ -87,14 +87,13 @@ export const person = {
   location: 'India',
   email: 'reevon2004@gmail.com',
   /**
-   * The big hero headline. `highlight` is shown on a red block.
+   * The big hero headline. `highlight` is shown on a yellow block.
    * Keep the whole thing short: it should fit on two lines on a laptop.
    */
   headline: { before: 'I build agents that', highlight: 'route', after: '.' },
   /** The small facts in the bordered strip under the hero text. */
   heroFacts: [
     { value: '<1 ms', label: 'routing' },
-    { value: '159', label: 'tests passing' },
     { value: '2026', label: 'CS (AI & ML) grad' },
     { value: '8.01', label: 'CGPA' },
   ],

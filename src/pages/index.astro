@@ -18,6 +18,8 @@ const tag = 'border-2 border-ink bg-white px-2 py-0.5 font-mono text-xs font-sem
 const cell = 'border-r-[3px] border-b-[3px] border-ink';
 const table = 'border-t-[3px] border-l-[3px] border-ink shadow-brut';
 const pad2 = (n: number) => String(n).padStart(2, '0');
+// Accent fills cycle through lists so neighbouring cells differ (all take black text).
+const fills = ['bg-yellow', 'bg-pink', 'bg-green', 'bg-yellow'];
 
 const contactCards = [
   { label: 'Email', value: person.email, href: `mailto:${person.email}` },
@@ -33,7 +35,7 @@ const contactCards = [
 
     <main id="main" tabindex="-1" class="outline-none">
       <!-- ABOUT -->
-      <Section id="about" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
+      <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <p class="font-display text-2xl leading-tight font-black uppercase md:text-4xl lg:col-span-5">
             {person.aboutStatement}
@@ -45,11 +47,11 @@ const contactCards = [
 
         <ul class:list={['mt-14 grid grid-cols-2 lg:grid-cols-4', table]}>
           {
-            stats.map((stat) => (
-              <li class:list={[cell, 'bg-paper p-4 md:p-6']}>
+            stats.map((stat, i) => (
+              <li class:list={[cell, fills[i % fills.length], 'p-4 md:p-6']}>
                 <span class="block font-display text-4xl leading-none font-black md:text-6xl">
                   {stat.value}
-                  {stat.unit && <span class="text-red">{stat.unit}</span>}
+                  {stat.unit}
                 </span>
                 <span class="label mt-3 block text-xs leading-snug normal-case md:text-[0.8125rem]">{stat.label}</span>
               </li>
@@ -59,13 +61,13 @@ const contactCards = [
       </Section>
 
       <!-- EXPERIENCE -->
-      <Section id="experience" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
+      <Section id="experience" accent="pink" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
         {
           experience.map((job) => (
             <article id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
               <div class="md:col-span-3">
-                <p class="label text-red">{job.period}</p>
-                <p class="label mt-1">{job.location}</p>
+                <p class="label inline-block border-2 border-ink bg-pink px-2 py-0.5">{job.period}</p>
+                <p class="label mt-2">{job.location}</p>
               </div>
               <div class="md:col-span-9">
                 <h3 class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">{job.role}</h3>
@@ -100,11 +102,11 @@ const contactCards = [
       </Section>
 
       <!-- PROJECTS -->
-      <Section id="projects" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
+      <Section id="projects" accent="blue" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
         {
           projects.map((project, i) => (
             <article id={project.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
-              <p aria-hidden="true" class="font-display text-3xl leading-none font-black text-red md:col-span-1 md:text-4xl">
+              <p aria-hidden="true" class="self-start justify-self-start border-[3px] border-ink bg-blue px-2 py-1 font-display text-2xl leading-none font-black text-white shadow-brut-sm md:col-span-1 md:text-3xl">
                 {pad2(i + 1)}
               </p>
               <div class="md:col-span-11">
@@ -126,7 +128,7 @@ const contactCards = [
                     {project.links && (
                       <p class="mt-6 flex flex-wrap gap-3">
                         {project.links.map((link) => (
-                          <a href={link.href} {...external} class="press label bg-red px-4 py-2 text-white">
+                          <a href={link.href} {...external} class="press label bg-yellow px-4 py-2">
                             {link.label} <span aria-hidden="true">↗</span>
                           </a>
                         ))}
@@ -134,17 +136,17 @@ const contactCards = [
                     )}
                   </div>
 
-                  <!-- The pipeline, drawn as a stack of boxes joined by red arrows. -->
+                  <!-- The pipeline, drawn as a stack of boxes joined by arrows. -->
                   <div class="lg:col-span-5">
                     <p class="label mb-3">Pipeline</p>
                     <ol class="flex flex-wrap items-center gap-y-3 lg:flex-col lg:items-stretch lg:gap-y-0" aria-label="Pipeline stages">
                       {project.pipeline.map((stage, j) => (
                         <li class="flex items-center lg:flex-col lg:items-stretch">
-                          <span class:list={['label border-[3px] border-ink px-3 py-1.5 shadow-brut-sm', j === project.pipeline.length - 1 ? 'bg-ink text-paper' : 'bg-white']}>
+                          <span class:list={['label border-[3px] border-ink px-3 py-1.5 shadow-brut-sm', j === project.pipeline.length - 1 ? 'bg-ink text-paper' : fills[j % fills.length]]}>
                             {stage}
                           </span>
                           {j < project.pipeline.length - 1 && (
-                            <span aria-hidden="true" class="px-1.5 font-mono text-lg font-black text-red lg:py-0.5 lg:text-center">
+                            <span aria-hidden="true" class="px-1.5 font-mono text-lg font-black lg:py-0.5 lg:text-center">
                               <span class="lg:hidden">→</span>
                               <span class="hidden lg:inline">↓</span>
                             </span>
@@ -161,18 +163,20 @@ const contactCards = [
       </Section>
 
       <!-- SKILLS -->
-      <Section id="skills" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
+      <Section id="skills" accent="green" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
         <ul class:list={['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', table]}>
           {
             skills.map((group, i) => (
               <li class:list={[cell, 'bg-paper p-5']}>
                 <h3 class="flex items-baseline gap-2">
-                  <span class="label text-red">{pad2(i + 1)}</span>
+                  <span class="label">{pad2(i + 1)}</span>
                   <span class="font-display text-lg font-black uppercase">{group.name}</span>
                 </h3>
                 <ul class="mt-4 flex flex-wrap gap-2">
                   {group.items.map((item) => (
-                    <li class={tag}>{item}</li>
+                    <li class:list={['border-2 border-ink px-2 py-0.5 font-mono text-xs font-semibold shadow-brut-sm', fills[i % 3]]}>
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </li>
@@ -184,6 +188,7 @@ const contactCards = [
       <!-- EDUCATION -->
       <Section
         id="education"
+        accent="yellow"
         index={5}
         label="Education"
         meta={`${education.length} schools · ${certifications.length} cert`}
@@ -193,24 +198,25 @@ const contactCards = [
           {
             education.map((school) => (
               <li class:list={[cell, 'bg-paper p-5 md:p-7']}>
-                <p class="label text-red">
-                  {school.period} · {school.detail}
-                </p>
+                <p class="label">{school.period}</p>
                 <h3 class="mt-3 font-display text-xl leading-tight font-black uppercase md:text-2xl">{school.name}</h3>
                 <p class="mt-2 text-lg">{school.degree}</p>
-                <p class="label mt-3">{school.location}</p>
+                <p class="mt-3 flex flex-wrap items-center gap-3">
+                  <span class="label border-2 border-ink bg-green px-2 py-0.5">{school.detail}</span>
+                  <span class="label">{school.location}</span>
+                </p>
               </li>
             ))
           }
         </ul>
-        <h3 class="label mt-12 text-red">Certifications</h3>
-        <ul class="square-list mt-3 space-y-2 text-lg font-semibold">
-          {certifications.map((cert) => <li>{cert}</li>)}
+        <h3 class="label mt-12">Certifications</h3>
+        <ul class="mt-4 flex flex-wrap gap-3">
+          {certifications.map((cert) => <li class="label -rotate-1 border-[3px] border-ink bg-pink px-3 py-1.5 shadow-brut-sm">{cert}</li>)}
         </ul>
       </Section>
 
       <!-- CONTACT -->
-      <Section id="contact" index={6} label="Contact" meta={person.location} title="Get in touch">
+      <Section id="contact" accent="blue" index={6} label="Contact" meta={person.location} title="Get in touch">
         <p class="max-w-[46ch] text-lg leading-relaxed md:text-xl">
           Email is the fastest way to reach me. I’m also on GitHub and LinkedIn.
         </p>
@@ -221,13 +227,13 @@ const contactCards = [
                 <a
                   href={card.href}
                   {...(card.href.startsWith('http') ? external : {})}
-                  class="press flex h-full items-start justify-between gap-4 bg-paper p-5"
+                  class="press flex h-full items-start justify-between gap-4 bg-white p-5"
                 >
                   <span class="min-w-0">
-                    <span class="label block text-red">{card.label}</span>
+                    <span class="label inline-block border-2 border-ink bg-yellow px-2 py-0.5">{card.label}</span>
                     <span class="mt-2 block font-semibold break-all">{card.value}</span>
                   </span>
-                  <span aria-hidden="true" class="font-mono text-lg font-black text-red">↗</span>
+                  <span aria-hidden="true" class="font-mono text-lg font-black">↗</span>
                 </a>
               </li>
             ))
@@ -241,7 +247,7 @@ const contactCards = [
         aria-hidden="true"
         class="font-display text-[clamp(3rem,15vw,10rem)] leading-[0.85] font-black tracking-tight uppercase"
       >
-        {person.firstName}<br />{person.lastName}<span class="ml-[0.04em] inline-block h-[0.2em] w-[0.2em] bg-red"></span>
+        {person.firstName}<br />{person.lastName}<span class="ml-[0.04em] inline-block h-[0.2em] w-[0.2em] border-[0.04em] border-ink bg-yellow"></span>
       </p>
       <p class="label mt-6 max-w-[48ch] leading-relaxed">
         {person.role}, {person.location}. Built with Astro. No cookies, no trackers.
@@ -253,7 +259,7 @@ const contactCards = [
   <a
     href="#top"
     aria-label="Back to top"
-    class="press fixed right-4 bottom-4 z-30 grid h-11 w-11 place-items-center bg-red font-mono text-lg font-black text-white md:right-6 md:bottom-6"
+    class="press fixed right-4 bottom-4 z-30 grid h-11 w-11 place-items-center bg-yellow font-mono text-lg font-black md:right-6 md:bottom-6"
   >
     <span aria-hidden="true">↑</span>
   </a>

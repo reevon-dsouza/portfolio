@@ -1,7 +1,7 @@
 ---
 /**
  * Sticky top bar: wordmark on the left, section links as bordered cells,
- * and one red call-to-action. On phones only the wordmark and the action show;
+ * and one yellow call-to-action. On phones only the wordmark and the action show;
  * the section links live in the hero's route box instead.
  */
 import { person } from '../data/resume';
@@ -24,7 +24,7 @@ const cell = 'label flex items-center border-l-[3px] border-ink px-4 hover:bg-in
       href="#top"
       class="flex items-center gap-2 pr-4 pl-4 font-display text-lg font-black tracking-tight uppercase focus-visible:-outline-offset-4 md:pl-8"
     >
-      <span aria-hidden="true" class="inline-block h-3.5 w-3.5 bg-red"></span>
+      <span aria-hidden="true" class="inline-block h-3.5 w-3.5 border-2 border-ink bg-pink"></span>
       {person.firstName}
       <span class="sr-only">{person.lastName}, back to top</span>
     </a>
@@ -41,7 +41,7 @@ const cell = 'label flex items-center border-l-[3px] border-ink px-4 hover:bg-in
     </ul>
     <a
       href="#contact"
-      class="label ml-auto flex items-center border-l-[3px] border-ink bg-red px-4 text-white hover:bg-ink focus-visible:-outline-offset-4 md:px-6 lg:ml-0"
+      class="label ml-auto flex items-center border-l-[3px] border-ink bg-yellow px-4 hover:bg-ink hover:text-paper focus-visible:-outline-offset-4 md:px-6 lg:ml-0"
     >
       Get in touch
     </a>
