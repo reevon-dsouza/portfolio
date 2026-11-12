@@ -73,6 +73,26 @@ Accents are only ever background fills, never text colour on the paper backgroun
 | pink   | `#FF6B9A` | ink, 7.0:1                                 |
 | blue   | `#3A5BFF` | **white only**, 5.1:1 (ink fails at 3.7:1) |
 
+### Easter eggs
+
+Hidden in the "Route me somewhere" box (code: `src/components/RouteBox.astro`).
+Type one and press Enter:
+
+| Command            | What happens                                                        |
+| ------------------ | ------------------------------------------------------------------- |
+| `help` or `?`      | Lists the secret commands                                           |
+| `whoami`           | A short joke about you and the visitor                              |
+| `ping`             | Times a real regex lookup and compares it to the old 1.2 s router   |
+| `chaos`            | Toggles chaos mode: every box on the page tilts crooked             |
+| `rm -rf /`         | The box shakes: "Blocked by a guardrail node"                       |
+| `drop table`       | Same guardrail                                                      |
+| `sudo hire reevon` | Opens the visitor's email app with a pre-filled subject line to you |
+
+Also:
+
+- The **Konami code** (↑ ↑ ↓ ↓ ← → ← → B A) anywhere on the page toggles chaos mode.
+- Developers who open the browser console get a hello that points them to `help`.
+
 ## Deploy to Netlify
 
 ### 1. Put the code on GitHub

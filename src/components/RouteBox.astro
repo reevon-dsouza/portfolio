@@ -6,7 +6,7 @@
  * It's also the site's navigation. Without JavaScript the search field stays
  * hidden and the plain list of section links still works.
  */
-import { routes } from '../data/resume';
+import { person, routes } from '../data/resume';
 
 const sections = [
   { id: 'about', label: 'About' },
@@ -18,7 +18,12 @@ const sections = [
 ];
 ---
 
-<div class="brut relative bg-paper p-5 md:p-6" data-router data-routes={JSON.stringify(routes)}>
+<div
+  class="brut relative bg-paper p-5 md:p-6"
+  data-router
+  data-routes={JSON.stringify(routes)}
+  data-email={person.email}
+>
   <form hidden class="mb-6" data-router-form>
     <p class="label mb-2">Hybrid router · regex first</p>
     <label for="route-q" class="block font-display text-xl leading-tight font-black uppercase md:text-2xl">
@@ -86,10 +91,76 @@ const sections = [
       return null;
     };
 
+    // ---------- Easter eggs ----------
+    // Secret commands typed into the box. They only run when Enter is pressed.
+    const html = document.documentElement;
+    const toggleChaos = () => {
+      const on = html.classList.toggle('chaos');
+      status.textContent = on
+        ? 'Chaos mode ON. Brutalism set to maximum. Type "chaos" again to calm down.'
+        : 'Chaos mode off. Order restored.';
+    };
+    const shake = () => {
+      box.classList.remove('shake');
+      void box.offsetWidth; // restart the animation if it's already played
+      box.classList.add('shake');
+    };
+    const secrets: Record<string, () => void> = {
+      help: () => {
+        status.textContent = 'Secret commands: whoami, ping, chaos, sudo hire reevon, rm -rf /';
+      },
+      whoami: () => {
+        status.textContent = 'You: a curious visitor who reads the small print. Me: an AI/ML engineer who builds routers.';
+      },
+      ping: () => {
+        const start = performance.now();
+        findRoute('ping');
+        const ms = (performance.now() - start).toFixed(2);
+        status.textContent = `pong in ${ms} ms. The LLM router I replaced took about 1.2 s.`;
+      },
+      chaos: toggleChaos,
+      'rm -rf /': () => {
+        shake();
+        status.textContent = 'Blocked by a guardrail node. Nice try.';
+      },
+      'sudo hire reevon': () => {
+        status.textContent = 'Permission granted. Opening your email app…';
+        const subject = encodeURIComponent('Found the sudo command. Let’s talk.');
+        window.location.href = `mailto:${box.dataset.email}?subject=${subject}`;
+      },
+    };
+    secrets['?'] = secrets.help;
+    secrets['drop table'] = secrets['rm -rf /'];
+    const findSecret = (query: string) => secrets[query.toLowerCase().replace(/\s+/g, ' ').replace(/;$/, '')];
+
+    // The Konami code (↑ ↑ ↓ ↓ ← → ← → B A) anywhere on the page toggles chaos mode.
+    const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+    let step = 0;
+    window.addEventListener('keydown', (event) => {
+      if (event.target instanceof HTMLInputElement) return; // don't hijack typing
+      const key = event.key.toLowerCase();
+      step = key === konami[step] ? step + 1 : key === konami[0] ? 1 : 0;
+      if (step === konami.length) {
+        step = 0;
+        toggleChaos();
+      }
+    });
+
+    // A hello for developers who open the browser console.
+    console.log(
+      '%cHey, you opened the console.%c\nType "help" into the "Route me somewhere" box for secret commands.',
+      'font: 900 16px sans-serif; background: #ffd23f; color: #111; padding: 4px 8px; border: 3px solid #111;',
+      'font: 12px monospace;',
+    );
+
     input.addEventListener('input', () => {
       const query = input.value.trim();
       if (!query) {
         status.textContent = defaultText;
+        return;
+      }
+      if (findSecret(query)) {
+        status.textContent = 'Secret command detected. Press Enter to run it.';
         return;
       }
       const start = performance.now();
@@ -102,6 +173,8 @@ const sections = [
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      const secret = findSecret(input.value.trim());
+      if (secret) return secret();
       const hit = findRoute(input.value.trim());
       const target = hit && document.getElementById(hit.route.target);
       if (!target) return;

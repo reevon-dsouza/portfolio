@@ -114,6 +114,55 @@
   }
 }
 
+/*
+  Easter egg: "chaos mode" (type "chaos" in the route box, or the Konami code).
+  Everything boxy gets knocked a little crooked. Uses the separate `rotate`
+  property so it doesn't fight the buttons' press-in `transform`.
+*/
+.chaos body {
+  background-size: 16px 16px;
+}
+
+.chaos :is(.brut, .press, h1, h2, h3, li) {
+  transition: rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.chaos :is(.brut, .press, h2, h3, li):nth-child(3n + 1) {
+  rotate: -2.5deg;
+}
+
+.chaos :is(.brut, .press, h2, h3, li):nth-child(3n + 2) {
+  rotate: 1.75deg;
+}
+
+.chaos :is(.brut, .press, h2, h3, li):nth-child(3n) {
+  rotate: -1deg;
+}
+
+.chaos h1 {
+  rotate: 1deg;
+}
+
+/* Easter egg: the route box shakes when a guardrail blocks a command. */
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20%,
+  60% {
+    translate: -10px 0;
+  }
+  40%,
+  80% {
+    translate: 10px 0;
+  }
+}
+
+.shake {
+  animation: shake 400ms ease-in-out;
+}
+
 /* People who ask their OS for less motion get no movement or smooth scrolling. */
 @media (prefers-reduced-motion: reduce) {
   html {
