@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
+import Terminal from '../components/Terminal.astro';
 import { about, certifications, education, experience, person, projects, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
@@ -263,4 +264,7 @@ const contactCards = [
   >
     <span aria-hidden="true">↑</span>
   </a>
+
+  <!-- Easter egg: the >_ Terminal button and its pop-up window. -->
+  <Terminal />
 </Base>

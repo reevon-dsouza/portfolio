@@ -1,0 +1,316 @@
+---
+/**
+ * Easter egg: a pop-up brutalist terminal.
+ * Open it with the ">_ Terminal" button (bottom-left) or the ` key. Esc closes it.
+ * Every command reads from src/data/resume.ts, so it stays up to date with the site.
+ *
+ * Built on the native <dialog> element, which handles focus and Esc for us.
+ */
+import { about, certifications, education, experience, person, projects, routes, skills, socials } from '../data/resume';
+
+// Only what the commands need, passed to the browser script as JSON.
+const data = {
+  name: person.name,
+  role: person.role,
+  location: person.location,
+  email: person.email,
+  about,
+  socials,
+  routes,
+  jobs: experience.map((j) => ({ role: j.role, org: j.org, period: j.period, groups: j.groups.map((g) => g.title ?? '') })),
+  projects: projects.map((p) => ({ id: p.id, name: p.name, summary: p.summary, stack: p.stack, pipeline: p.pipeline })),
+  skills,
+  education: education.map((s) => `${s.name}: ${s.degree} (${s.period}, ${s.detail})`).concat(certifications),
+};
+
+// Decorative window buttons, like a desktop app's title bar.
+const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
+---
+
+<button
+  type="button"
+  data-terminal-open
+  aria-haspopup="dialog"
+  class="press label fixed bottom-4 left-4 z-30 flex h-11 cursor-pointer items-center gap-2 bg-ink px-3 text-paper md:bottom-6 md:left-6"
+>
+  <span aria-hidden="true" class="font-black text-yellow">&gt;_</span> Terminal
+</button>
+
+<dialog
+  data-terminal
+  data-terminal-data={JSON.stringify(data)}
+  aria-labelledby="terminal-title"
+  class="brut m-auto w-[min(46rem,calc(100vw-2rem))] max-w-none bg-ink p-0 text-paper backdrop:bg-ink/50"
+>
+  <div class="flex items-center gap-3 border-b-[3px] border-ink bg-paper px-3 py-2 text-ink">
+    <span aria-hidden="true" class="flex gap-1.5">
+      {dots.map((d) => <span class:list={['h-3.5 w-3.5 border-2 border-ink', d]} />)}
+    </span>
+    <h2 id="terminal-title" class="label grow truncate">visitor@reevon: ~</h2>
+    <button type="button" data-terminal-close aria-label="Close terminal" class="press label cursor-pointer bg-white px-2 py-0.5">
+      ✕
+    </button>
+  </div>
+
+  <div class="h-[min(28rem,65dvh)] overflow-y-auto p-4 font-mono text-sm leading-relaxed md:p-5" data-terminal-scroll>
+    <div role="log" aria-live="polite" data-terminal-log></div>
+
+    <form class="mt-1 flex items-center gap-2" data-terminal-form>
+      <label for="terminal-input" class="shrink-0 font-bold text-yellow">visitor@reevon:~$</label>
+      <input
+        id="terminal-input"
+        autofocus
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="send"
+        class="min-w-0 grow bg-transparent text-paper caret-yellow outline-none"
+      />
+    </form>
+  </div>
+</dialog>
+
+<script>
+  import type { Route } from '../data/resume';
+
+  interface TerminalData {
+    name: string;
+    role: string;
+    location: string;
+    email: string;
+    about: string[];
+    socials: { label: string; href: string }[];
+    routes: Route[];
+    jobs: { role: string; org: string; period: string; groups: string[] }[];
+    projects: { id: string; name: string; summary: string; stack: string[]; pipeline: string[] }[];
+    skills: { name: string; items: string[] }[];
+    education: string[];
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-terminal]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-terminal-open]');
+  const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-terminal-close]');
+  const log = dialog?.querySelector<HTMLElement>('[data-terminal-log]');
+  const scroller = dialog?.querySelector<HTMLElement>('[data-terminal-scroll]');
+  const form = dialog?.querySelector<HTMLFormElement>('[data-terminal-form]');
+  const input = form?.querySelector<HTMLInputElement>('input');
+
+  if (dialog && openBtn && closeBtn && log && scroller && form && input) {
+    const d = JSON.parse(dialog.dataset.terminalData ?? '{}') as TerminalData;
+    const routes = d.routes.map((r) => ({ ...r, regex: new RegExp(r.pattern, 'i') }));
+    const html = document.documentElement;
+    const past: string[] = []; // command history for the Up/Down keys
+    let historyAt = 0;
+    let booted = false;
+
+    // Colours for output lines. All pass contrast on the black background.
+    const tones = {
+      out: 'text-paper',
+      cmd: 'text-paper/70',
+      hi: 'text-yellow',
+      ok: 'text-green',
+      err: 'text-pink',
+    } as const;
+    type Tone = keyof typeof tones;
+
+    // textContent (never innerHTML), so nothing typed can inject markup.
+    const print = (text: string, tone: Tone = 'out') => {
+      const line = document.createElement('p');
+      line.className = `terminal-line whitespace-pre-wrap break-words ${tones[tone]}`;
+      line.textContent = text;
+      log.append(line);
+      scroller.scrollTop = scroller.scrollHeight;
+    };
+
+    const toggleChaos = () => {
+      const on = html.classList.toggle('chaos');
+      print(on ? 'Chaos mode ON. Look behind this window. Type "chaos" again to calm down.' : 'Chaos mode off. Order restored.', 'ok');
+    };
+
+    const jumpTo = (id: string) => {
+      const target = document.getElementById(id);
+      if (!target) return print(`cd: no such section: ${id}. Try "ls".`, 'err');
+      dialog.close();
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+      window.history.replaceState(null, '', `#${id}`);
+    };
+
+    const sections = ['about', 'experience', 'projects', 'skills', 'education', 'contact'];
+
+    const commands: Record<string, (args: string[]) => void> = {
+      help: () => {
+        print('Commands:', 'hi');
+        print(
+          [
+            '  whoami            who is this',
+            '  about             the short version',
+            '  ls                list sections',
+            '  projects          things I have built',
+            '  experience        where I have worked',
+            '  skills            the stack',
+            '  education         degrees and certs',
+            '  contact           how to reach me',
+            '  cd <section>      jump to a section (closes the terminal)',
+            '  open github       open a profile (also: linkedin)',
+            '  ping              race the regex router',
+            '  chaos             knock the page crooked',
+            '  sudo hire reevon  you know what this does',
+            '  clear / exit',
+          ].join('\n'),
+        );
+      },
+      whoami: () => print(`${d.name}\n${d.role} · ${d.location}`),
+      about: () => d.about.forEach((p) => print(p)),
+      ls: (args) => {
+        if (args[0] === 'projects') return commands.projects([]);
+        print(sections.map((s) => `${s}/`).join('  '), 'hi');
+      },
+      projects: () =>
+        d.projects.forEach((p, i) => {
+          print(`[${i + 1}] ${p.name}`, 'hi');
+          print(`    ${p.summary}`);
+          print(`    pipeline: ${p.pipeline.join(' → ')}`);
+          print(`    stack: ${p.stack.join(', ')}`, 'cmd');
+        }),
+      experience: () =>
+        d.jobs.forEach((j) => {
+          print(`${j.role} @ ${j.org}`, 'hi');
+          print(`    ${j.period}${j.groups.filter(Boolean).length ? ' · ' + j.groups.filter(Boolean).join(', ') : ''}`);
+        }),
+      skills: () =>
+        d.skills.forEach((s) => {
+          print(s.name, 'hi');
+          print(`    ${s.items.join(', ')}`);
+        }),
+      education: () => d.education.forEach((e) => print(`• ${e}`)),
+      contact: () => {
+        print(`email     ${d.email}`, 'hi');
+        d.socials.forEach((s) => print(`${s.label.toLowerCase().padEnd(9)} ${s.href}`));
+        print('Psst: try "sudo hire reevon".', 'cmd');
+      },
+      cd: (args) => {
+        const id = (args[0] ?? '').replace(/^#|\/$/g, '');
+        if (!id || id === '~') return print('Already home.');
+        jumpTo(id);
+      },
+      open: (args) => {
+        const link = d.socials.find((s) => s.label.toLowerCase() === (args[0] ?? '').toLowerCase());
+        if (!link) return print(`open: try ${d.socials.map((s) => s.label.toLowerCase()).join(' or ')}`, 'err');
+        print(`Opening ${link.href} …`, 'ok');
+        window.open(link.href, '_blank', 'noopener,noreferrer');
+      },
+      ping: () => {
+        const start = performance.now();
+        routes.find((r) => r.regex.test('ping'));
+        const ms = (performance.now() - start).toFixed(3);
+        print(`pong: regex fast path answered in ${ms} ms.`, 'ok');
+        print('The LLM router it replaced took about 1.2 s. That is the whole pitch.');
+      },
+      chaos: toggleChaos,
+      sudo: (args) => {
+        if (args.join(' ').toLowerCase() === 'hire reevon') {
+          print('[sudo] password for visitor: ********', 'cmd');
+          print('Access granted. Opening your email app…', 'ok');
+          const subject = encodeURIComponent('Found the terminal. Let’s talk.');
+          window.location.href = `mailto:${d.email}?subject=${subject}`;
+          return;
+        }
+        print('visitor is not in the sudoers file. This incident will be reported.', 'err');
+      },
+      rm: (args) => {
+        if (args.join(' ').startsWith('-rf')) {
+          dialog.classList.remove('shake');
+          void dialog.offsetWidth; // restart the animation if it already ran
+          dialog.classList.add('shake');
+          return print('Blocked by a guardrail node. Nice try.', 'err');
+        }
+        print('rm: permission denied. This portfolio is read-only.', 'err');
+      },
+      echo: (args) => print(args.join(' ')),
+      date: () => print(new Date().toString()),
+      clear: () => log.replaceChildren(),
+      exit: () => dialog.close(),
+    };
+    commands['?'] = commands.help;
+    commands.jobs = commands.experience;
+
+    const run = (raw: string) => {
+      const line = raw.trim();
+      print(`visitor@reevon:~$ ${line}`, 'cmd');
+      if (!line) return;
+      const [name, ...args] = line.split(/\s+/);
+      const command = commands[name.toLowerCase()];
+      if (command) return command(args);
+
+      // Unknown command: let the regex router suggest where to go, like the real one.
+      const hit = routes.find((r) => r.regex.test(line));
+      if (hit) return print(`command not found: ${name}. Fast path suggests: cd ${hit.target}  (${hit.label})`, 'err');
+      print(`command not found: ${name}. Type "help".`, 'err');
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      if (!booted) {
+        booted = true;
+        print('REEVON-OS v2026 · brutal shell', 'hi');
+        print('Type "help" for commands. Esc or "exit" to leave.');
+      }
+      input.focus();
+    };
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', () => dialog.close());
+    // Clicking the dimmed backdrop (outside the window) closes it.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    // Clicking anywhere in the window puts the cursor back in the prompt.
+    scroller.addEventListener('click', () => {
+      if (!window.getSelection()?.toString()) input.focus();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (input.value.trim()) past.push(input.value);
+      historyAt = past.length;
+      run(input.value);
+      input.value = '';
+    });
+
+    // Up/Down arrows walk through previous commands.
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      historyAt = Math.max(0, Math.min(past.length, historyAt + (event.key === 'ArrowUp' ? -1 : 1)));
+      input.value = past[historyAt] ?? '';
+    });
+
+    // Global keys: ` opens the terminal; the Konami code toggles chaos mode.
+    const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+    let step = 0;
+    window.addEventListener('keydown', (event) => {
+      const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
+      if (typing) return;
+      if (event.key === '`' && !dialog.open) {
+        event.preventDefault();
+        return open();
+      }
+      const key = event.key.toLowerCase();
+      step = key === konami[step] ? step + 1 : key === konami[0] ? 1 : 0;
+      if (step === konami.length) {
+        step = 0;
+        html.classList.toggle('chaos');
+      }
+    });
+
+    // A hello for developers who open the browser console.
+    console.log(
+      '%cHey, you opened the console.%c\nPress ` (or the >_ Terminal button) for a real one.',
+      'font: 900 16px sans-serif; background: #ffd23f; color: #111; padding: 4px 8px; border: 3px solid #111;',
+      'font: 12px monospace;',
+    );
+  }
+</script>

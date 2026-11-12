@@ -75,23 +75,30 @@ Accents are only ever background fills, never text colour on the paper backgroun
 
 ### Easter eggs
 
-Hidden in the "Route me somewhere" box (code: `src/components/RouteBox.astro`).
-Type one and press Enter:
+**A pop-up terminal** (code: `src/components/Terminal.astro`). Visitors open it with the
+**>\_ Terminal** button in the bottom-left corner, or by pressing the **`** key. Esc, the ✕,
+clicking outside, or typing `exit` closes it. Up/Down arrows recall earlier commands.
+All output comes from `src/data/resume.ts`, so it stays in sync with the page.
 
-| Command            | What happens                                                        |
-| ------------------ | ------------------------------------------------------------------- |
-| `help` or `?`      | Lists the secret commands                                           |
-| `whoami`           | A short joke about you and the visitor                              |
-| `ping`             | Times a real regex lookup and compares it to the old 1.2 s router   |
-| `chaos`            | Toggles chaos mode: every box on the page tilts crooked             |
-| `rm -rf /`         | The box shakes: "Blocked by a guardrail node"                       |
-| `drop table`       | Same guardrail                                                      |
-| `sudo hire reevon` | Opens the visitor's email app with a pre-filled subject line to you |
+| Command                                | What happens                                                           |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| `help` or `?`                          | Lists the commands                                                     |
+| `whoami`, `about`                      | Name, role, location; the About text                                   |
+| `ls`                                   | Lists the sections                                                     |
+| `projects`, `experience`, `skills`, `education`, `contact` | Prints that section as terminal output                 |
+| `cd <section>`                         | Closes the terminal and jumps there (e.g. `cd projects`)               |
+| `open github` / `open linkedin`        | Opens the profile in a new tab                                         |
+| `ping`                                 | Times a real regex lookup and compares it to the old 1.2 s LLM router  |
+| `chaos`                                | Toggles chaos mode: every box on the page tilts crooked                |
+| `rm -rf /`                             | The window shakes: "Blocked by a guardrail node"                       |
+| `sudo <anything>`                      | "visitor is not in the sudoers file. This incident will be reported." |
+| `sudo hire reevon`                     | Opens the visitor's email app with a pre-filled subject line to you    |
+| anything unknown                       | If it matches a route-box keyword, suggests where to `cd`              |
 
 Also:
 
 - The **Konami code** (↑ ↑ ↓ ↓ ← → ← → B A) anywhere on the page toggles chaos mode.
-- Developers who open the browser console get a hello that points them to `help`.
+- Developers who open the browser console get a hello that points them to the terminal.
 
 ## Deploy to Netlify
 
