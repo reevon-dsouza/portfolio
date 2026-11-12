@@ -123,8 +123,8 @@ Also:
 
 ### 3. Set the site name and URL
 
-1. In Netlify: **Site configuration → Change site name**. `reevon-dsouza` gives you
-   `https://reevon-dsouza.netlify.app`, which is what `astro.config.mjs` already expects.
+1. In Netlify: **Site configuration → Change site name**. `reev0n` gives you
+   `https://reev0n.netlify.app`, which is what `astro.config.mjs` already expects.
 2. If you picked a different name, change `SITE` at the top of `astro.config.mjs` to match,
    then commit and push. The canonical link, sitemap and share image all use it.
 
@@ -152,7 +152,7 @@ On your live site, in Chrome:
 Or from the terminal (uses your installed Chrome):
 
 ```bash
-npx lighthouse https://reevon-dsouza.netlify.app --view
+npx lighthouse https://reev0n.netlify.app --view
 ```
 
 ## Keeping it healthy

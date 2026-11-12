@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // Your live URL. Used for canonical links, the sitemap and social-share previews.
 // Change this to your real domain once you have one (see README → "Custom domain").
-const SITE = 'https://reevon-dsouza.netlify.app';
+const SITE = 'https://reev0n.netlify.app';
 
 export default defineConfig({
   site: SITE,
