@@ -33,7 +33,7 @@ export const GET: APIRoute = async () => {
           height: '630px',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-start',
           padding: '64px',
           background: '#f6f1e7',
           fontFamily: 'Archivo',
@@ -62,7 +62,7 @@ export const GET: APIRoute = async () => {
           {
             type: 'div',
             props: {
-              style: { display: 'flex', flexDirection: 'column', fontSize: '150px', fontWeight: 900, lineHeight: 0.9, letterSpacing: '-4px' },
+              style: { display: 'flex', flexDirection: 'column', marginTop: '48px', fontSize: '140px', fontWeight: 900, lineHeight: 1, letterSpacing: '-4px' },
               children: [person.firstName.toUpperCase(), person.lastName.toUpperCase()].map((t) => ({
                 type: 'div',
                 props: { children: t },
@@ -72,7 +72,7 @@ export const GET: APIRoute = async () => {
           {
             type: 'div',
             props: {
-              style: box('#ffd23f', { display: 'flex', alignSelf: 'flex-start', padding: '14px 26px', fontSize: '44px', fontWeight: 900 }),
+              style: box('#ffd23f', { display: 'flex', alignSelf: 'flex-start', marginTop: '40px', padding: '12px 26px', fontSize: '44px', fontWeight: 900, lineHeight: 1 }),
               children: person.role,
             },
           },
