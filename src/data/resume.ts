@@ -93,7 +93,6 @@ export const person = {
   headline: { before: 'I build agents that', highlight: 'route', after: '.' },
   /** The small facts in the bordered strip under the hero text. */
   heroFacts: [
-    { value: '<1 ms', label: 'routing' },
     { value: '2026', label: 'CS (AI & ML) grad' },
     { value: '8.01', label: 'CGPA' },
   ],
