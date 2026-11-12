@@ -73,6 +73,26 @@ Accents are only ever background fills, never text colour on the paper backgroun
 | pink   | `#FF6B9A` | ink, 7.0:1                                 |
 | blue   | `#3A5BFF` | **white only**, 5.1:1 (ink fails at 3.7:1) |
 
+### The résumé download
+
+The site has a "Résumé ↓" button in the hero, a Résumé section with a preview of the page,
+and a `resume` command in the terminal. They all use two files:
+
+- `public/Reevon-Dsouza-Resume.pdf`: the PDF visitors download
+- `src/assets/resume-preview.png`: the picture of page one (Astro turns it into small AVIF/WebP files)
+
+Both are made from your LaTeX resume with **the phone number removed**. Never copy a resume
+PDF into `public/` by hand: your real PDFs contain your phone number.
+
+When your resume changes, run this from the `portfolio` folder (needs MiKTeX, which you have):
+
+```bash
+npm run resume -- ../resume.tex
+```
+
+Then update `resume.updated` in `src/data/resume.ts` (e.g. `'Dec 2026'`), commit and push.
+The script refuses to publish if anything that looks like a phone number is still in the file.
+
 ### Easter eggs
 
 **A pop-up terminal** (code: `src/components/Terminal.astro`). Visitors open it with the
@@ -83,6 +103,7 @@ All output comes from `src/data/resume.ts`, so it stays in sync with the page.
 | Command                                | What happens                                                           |
 | -------------------------------------- | ---------------------------------------------------------------------- |
 | `help` or `?`                          | Lists the commands                                                     |
+| `resume` or `cv`                       | Opens the résumé PDF in a new tab                                      |
 | `whoami`, `about`                      | Name, role, location; the About text                                   |
 | `ls`                                   | Lists the sections                                                     |
 | `projects`, `experience`, `skills`, `education`, `contact` | Prints that section as terminal output                 |

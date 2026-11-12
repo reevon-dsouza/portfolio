@@ -7,9 +7,14 @@ import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import Terminal from '../components/Terminal.astro';
+import { Picture } from 'astro:assets';
+import { statSync } from 'node:fs';
+import resumePreview from '../assets/resume-preview.png';
 import { about, certifications, education, experience, person, projects, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
+// File size of the downloadable PDF, read at build time so it's always accurate.
+const resumeKb = Math.round(statSync(`public${person.resume.file}`).size / 1024);
 
 // Every link that leaves the site gets these attributes (security + privacy).
 const external = { rel: 'noopener noreferrer' };
@@ -216,8 +221,54 @@ const contactCards = [
         </ul>
       </Section>
 
+      <!-- RÉSUMÉ -->
+      <Section id="resume" accent="pink" index={6} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <!-- The preview: page one of the PDF, framed like a sheet on a desk. Click to open the PDF. -->
+          <a
+            href={person.resume.file}
+            target="_blank"
+            rel="noopener"
+            class="group brut block bg-white p-3 lg:col-span-7 md:p-5"
+          >
+            <span class="block max-h-[26rem] -rotate-1 overflow-hidden border-2 border-ink transition-transform group-hover:rotate-0 group-focus-visible:rotate-0 md:max-h-[38rem]">
+              <Picture
+                src={resumePreview}
+                formats={['avif', 'webp']}
+                widths={[400, 700, 1000]}
+                sizes="(min-width: 1024px) 620px, calc(100vw - 4rem)"
+                alt={`Preview of page one of ${person.name}'s resume`}
+                class="block h-auto w-full"
+              />
+            </span>
+            <span class="label mt-3 flex items-center justify-between">
+              <span>Page 1 of 1</span>
+              <span>Click to open <span aria-hidden="true">↗</span></span>
+            </span>
+          </a>
+
+          <div class="lg:col-span-5">
+            <p class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
+              Same story, formatted for applications.
+            </p>
+            <p class="mt-4 text-lg leading-relaxed">
+              Everything on this page as a single PDF, laid out for recruiters and applicant tracking systems.
+              Last updated {person.resume.updated}.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-4">
+              <a href={person.resume.file} download class="press label bg-yellow px-5 py-3">
+                Download PDF <span aria-hidden="true">↓</span>
+              </a>
+              <a href={person.resume.file} target="_blank" rel="noopener" class="press label bg-white px-5 py-3">
+                Open in new tab <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       <!-- CONTACT -->
-      <Section id="contact" accent="blue" index={6} label="Contact" meta={person.location} title="Get in touch">
+      <Section id="contact" accent="blue" index={7} label="Contact" meta={person.location} title="Get in touch">
         <p class="max-w-[46ch] text-lg leading-relaxed md:text-xl">
           Email is the fastest way to reach me. I’m also on GitHub and LinkedIn.
         </p>

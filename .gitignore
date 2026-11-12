@@ -5,6 +5,9 @@
 *.docx
 resume*
 !src/data/resume.ts
+# The website copy has NO phone number (made by `npm run resume`), so it may be committed.
+!public/Reevon-Dsouza-Resume.pdf
+!src/assets/resume-preview.png
 
 # --- Secrets ---
 .env

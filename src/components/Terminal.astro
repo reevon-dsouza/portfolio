@@ -14,6 +14,7 @@ const data = {
   role: person.role,
   location: person.location,
   email: person.email,
+  resumeFile: person.resume.file,
   about,
   socials,
   routes,
@@ -78,6 +79,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
     role: string;
     location: string;
     email: string;
+    resumeFile: string;
     about: string[];
     socials: { label: string; href: string }[];
     routes: Route[];
@@ -137,7 +139,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
       window.history.replaceState(null, '', `#${id}`);
     };
 
-    const sections = ['about', 'experience', 'projects', 'skills', 'education', 'contact'];
+    const sections = ['about', 'experience', 'projects', 'skills', 'education', 'resume', 'contact'];
 
     const commands: Record<string, (args: string[]) => void> = {
       help: () => {
@@ -152,6 +154,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
             '  skills            the stack',
             '  education         degrees and certs',
             '  contact           how to reach me',
+            '  resume            open my resume (PDF)',
             '  cd <section>      jump to a section (closes the terminal)',
             '  open github       open a profile (also: linkedin)',
             '  ping              race the regex router',
@@ -189,6 +192,10 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
         print(`email     ${d.email}`, 'hi');
         d.socials.forEach((s) => print(`${s.label.toLowerCase().padEnd(9)} ${s.href}`));
         print('Psst: try "sudo hire reevon".', 'cmd');
+      },
+      resume: () => {
+        print(`Opening ${d.resumeFile} …`, 'ok');
+        window.open(d.resumeFile, '_blank', 'noopener');
       },
       cd: (args) => {
         const id = (args[0] ?? '').replace(/^#|\/$/g, '');
@@ -235,6 +242,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
     };
     commands['?'] = commands.help;
     commands.jobs = commands.experience;
+    commands.cv = commands.resume;
 
     const run = (raw: string) => {
       const line = raw.trim();

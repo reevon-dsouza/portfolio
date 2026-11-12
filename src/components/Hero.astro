@@ -53,6 +53,9 @@ const factFills = ['bg-yellow', 'bg-green', 'bg-white'];
         <a href="#experience" class="press label bg-yellow px-5 py-3">
           See the work <span aria-hidden="true">→</span>
         </a>
+        <a href={person.resume.file} download class="press label bg-pink px-5 py-3">
+          Résumé <span aria-hidden="true">↓</span>
+        </a>
         <a href={`mailto:${person.email}`} class="press label bg-paper px-5 py-3">Email me</a>
         {
           socials.map((s) => (

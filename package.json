@@ -10,7 +10,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "resume": "node scripts/make-public-resume.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

@@ -87,6 +87,11 @@ export const person = {
   location: 'India',
   email: 'reevon2004@gmail.com',
   /**
+   * The downloadable resume (no phone number). Rebuild it and its preview image
+   * from your LaTeX with:  npm run resume -- ../resume.tex
+   */
+  resume: { file: '/Reevon-Dsouza-Resume.pdf', updated: 'Nov 2026' },
+  /**
    * The big hero headline. `highlight` is shown on a yellow block.
    * Keep the whole thing short: it should fit on two lines on a laptop.
    */
@@ -245,6 +250,7 @@ export const routes: Route[] = [
   { pattern: 'sdr|radio|\\brf\\b|hackrf|signal|nitk|frequen', target: 'nitk', label: 'Experience → NITK research' },
   { pattern: 'python|java|typescript|javascript|sql|skill|stack|tensorflow|numpy|pandas|scikit|opencv|react|azure|postgres|git', target: 'skills', label: 'Skills' },
   { pattern: 'college|degree|cgpa|gpa|educat|study|universit|aws|cert|school', target: 'education', label: 'Education' },
+  { pattern: 'resume|résumé|\\bcv\\b|download|one.?pager', target: 'resume', label: 'Résumé' },
   { pattern: 'hire|email|mail|contact|reach|talk|linkedin|github', target: 'contact', label: 'Contact' },
   { pattern: 'about|who|bio', target: 'about', label: 'About' },
 ];
