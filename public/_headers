@@ -1,0 +1,23 @@
+# Netlify reads this file and sends these HTTP headers with every response.
+#
+# Content-Security-Policy: this is part 2 of 2. Part 1 (script-src / style-src with
+#   hashes, so no 'unsafe-inline') is the <meta> tag Astro writes into each page.
+#   frame-ancestors only works as a real header, so it lives here.
+# X-Frame-Options: older-browser version of frame-ancestors (no framing = no clickjacking).
+# X-Content-Type-Options: browsers must trust the declared file type, not guess it.
+# Referrer-Policy: other sites see only your domain, never the full page URL.
+# Permissions-Policy: the site needs none of these browser powers, so they're all off.
+# Strict-Transport-Security (HSTS): always use HTTPS for the next 2 years.
+# Cache-Control on /_astro/*: those file names contain a content hash, so cache forever.
+
+/*
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

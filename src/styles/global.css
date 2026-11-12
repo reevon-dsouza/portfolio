@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Tailwind turns each of these into classes, e.g.
+  --color-pink → bg-pink, --shadow-brut → shadow-brut, --font-display → font-display.
+
+  Contrast rules (WCAG AA), checked for every pair:
+  - ink on paper: 16.8:1
+  - ink on yellow 13.1:1, ink on green 8.2:1, ink on pink 7.0:1
+  - WHITE on blue 5.1:1  (ink on blue is only 3.7:1, so never put black text on blue)
+  - Accents are only ever used as background fills, never as text colour on paper
+    (yellow, pink and green all fail as text on paper).
+*/
+@theme {
+  --color-paper: #f6f1e7;
+  --color-ink: #111111;
+  --color-yellow: #ffd23f;
+  --color-pink: #ff6b9a;
+  --color-green: #2ec27e;
+  --color-blue: #3a5bff;
+
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-jetbrains);
+
+  /* Hard shadows: offset, zero blur. */
+  --shadow-brut-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-brut: 6px 6px 0 0 var(--color-ink);
+  --shadow-brut-lg: 10px 10px 0 0 var(--color-ink);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+    /* Keeps jump targets from hiding under the top edge. */
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    /* The visible grid: graph paper made from two hard-edged line patterns. */
+    background-image:
+      linear-gradient(to right, rgb(17 17 17 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(17 17 17 / 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* One clearly visible focus style for every link, button and input. */
+  :focus-visible {
+    outline: 4px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+}
+
+/* Thick-bordered box with a hard shadow. */
+@utility brut {
+  border: 3px solid var(--color-ink);
+  box-shadow: var(--shadow-brut);
+}
+
+/*
+  The "press in" effect for buttons and clickable cards: on hover/focus the element
+  moves toward its shadow while the shadow shrinks, like a physical key.
+*/
+@utility press {
+  border: 3px solid var(--color-ink);
+  box-shadow: var(--shadow-brut);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+
+  &:hover,
+  &:focus-visible {
+    transform: translate(3px, 3px);
+    box-shadow: var(--shadow-brut-sm);
+  }
+
+  &:active {
+    transform: translate(6px, 6px);
+    box-shadow: none;
+  }
+}
+
+/* People who ask their OS for less motion get no movement or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

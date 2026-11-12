@@ -1,0 +1,32 @@
+# --- Private documents: never commit these ---
+# Your resumes contain your phone number. This repo only needs src/data/resume.ts.
+*.pdf
+*.tex
+*.docx
+resume*
+!src/data/resume.ts
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Build output and generated files ---
+dist/
+.astro/
+.netlify/
+node_modules/
+
+# --- Logs and reports ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.report.html
+*.report.json
+lighthouse*.json
+
+# --- Editor / OS ---
+.DS_Store
+Thumbs.db
+.idea/

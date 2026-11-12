@@ -1,0 +1,234 @@
+---
+/**
+ * The home page. It only arranges sections; every word comes from src/data/resume.ts.
+ */
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import { about, certifications, education, experience, person, projects, skills, socials, stats } from '../data/resume';
+
+// Accent colours cycle through lists so neighbouring items differ.
+const fills = ['bg-yellow', 'bg-pink', 'bg-green', 'bg-yellow'];
+const tilts = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2'];
+const year = new Date().getFullYear();
+
+// Every link that leaves the site gets these attributes (security + privacy).
+const external = { rel: 'noopener noreferrer' };
+---
+
+<Base>
+  <div class="mx-auto max-w-6xl px-4 pb-16 md:px-8">
+    <Hero />
+
+    <main id="main" tabindex="-1" class="outline-none">
+      <!-- ABOUT -->
+      <Section id="about" title="About" accent="yellow">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="space-y-4 text-lg leading-relaxed lg:col-span-7">
+            {about.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          <ul class="grid grid-cols-2 gap-4 self-start lg:col-span-5">
+            {
+              stats.map((stat, i) => (
+                <li class:list={['border-[3px] border-ink p-3 shadow-brut-sm', fills[i % fills.length], tilts[i % tilts.length]]}>
+                  <span class="block font-display text-2xl leading-none font-black whitespace-nowrap [font-stretch:115%] sm:text-3xl md:text-4xl">{stat.value}</span>
+                  <span class="mt-2 block font-mono text-xs leading-snug font-semibold md:text-sm">{stat.label}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Section>
+
+      <!-- EXPERIENCE -->
+      <Section id="experience" title="Experience" accent="pink">
+        <div class="space-y-10">
+          {
+            experience.map((job) => (
+              <article id={job.id} class="brut bg-paper p-3 sm:p-4 md:p-8">
+                <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                  <h3 class="font-display text-2xl leading-tight font-black md:text-4xl">{job.org}</h3>
+                  <p class="font-mono text-sm font-bold">{job.period}</p>
+                </header>
+                <p class="mt-1 font-mono text-sm">
+                  {job.role} · {job.location}
+                </p>
+
+                <div class="mt-6 grid grid-cols-1 gap-6">
+                  {job.groups.map((group) => (
+                    <div class="border-[3px] border-ink bg-white p-3 sm:p-4 md:p-6">
+                      {group.title && (
+                        <h4 class="flex flex-wrap items-center gap-3 font-display text-xl font-extrabold md:text-2xl">
+                          {group.title}
+                          {group.badge && (
+                            <span class="-rotate-2 border-[3px] border-ink bg-blue px-2 py-0.5 font-mono text-xs font-bold text-white">
+                              {group.badge}
+                            </span>
+                          )}
+                        </h4>
+                      )}
+                      {group.stack && (
+                        <ul class="mt-3 flex flex-wrap gap-2" aria-label="Tech used">
+                          {group.stack.map((tech) => (
+                            <li class="border-2 border-ink bg-paper px-2 py-0.5 font-mono text-xs font-semibold">{tech}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <ul class="mt-4 max-w-[75ch] space-y-2 leading-relaxed">
+                        {group.points.map((point) => (
+                          <li class="relative pl-6 before:absolute before:top-[0.6em] before:left-0 before:h-2.5 before:w-2.5 before:bg-ink">
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </Section>
+
+      <!-- PROJECTS -->
+      <Section id="projects" title="Projects" accent="blue">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
+          {
+            projects.map((project, i) => (
+              <article id={project.id} class:list={['brut flex flex-col bg-paper p-4 md:p-6', i % 2 ? 'lg:mt-12' : '']}>
+                <h3 class="font-display text-2xl leading-tight font-black md:text-3xl">{project.name}</h3>
+                <p class="mt-2 text-lg font-medium">{project.summary}</p>
+
+                <!-- The pipeline drawn as boxes joined by arrows. -->
+                <ol class="mt-5 flex flex-wrap items-center gap-y-3" aria-label="Pipeline stages">
+                  {project.pipeline.map((stage, j) => (
+                    <li class="flex items-center">
+                      <span class:list={['border-[3px] border-ink px-2 py-1 font-mono text-sm font-bold', fills[j % fills.length]]}>
+                        {stage}
+                      </span>
+                      {j < project.pipeline.length - 1 && (
+                        <span aria-hidden="true" class="px-1.5 font-mono text-lg font-black">
+                          →
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+
+                <ul class="mt-5 space-y-2 leading-relaxed">
+                  {project.points.map((point) => (
+                    <li class="relative pl-6 before:absolute before:top-[0.6em] before:left-0 before:h-2.5 before:w-2.5 before:bg-ink">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+
+                <ul class="mt-auto flex flex-wrap gap-2 pt-5" aria-label="Tech used">
+                  {project.stack.map((tech) => (
+                    <li class="border-2 border-ink bg-white px-2 py-0.5 font-mono text-xs font-semibold">{tech}</li>
+                  ))}
+                </ul>
+
+                {project.links && (
+                  <p class="mt-5 flex flex-wrap gap-3">
+                    {project.links.map((link) => (
+                      <a href={link.href} {...external} class="press bg-yellow px-4 py-2 font-mono text-sm font-bold">
+                        {link.label}
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </Section>
+
+      <!-- SKILLS -->
+      <Section id="skills" title="Skills" accent="green">
+        <dl class="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
+          {
+            skills.map((group, i) => (
+              <div>
+                <dt class="font-display text-lg font-black uppercase [font-stretch:110%]">{group.name}</dt>
+                <dd class="mt-3">
+                  <ul class="flex flex-wrap gap-2.5">
+                    {group.items.map((item) => (
+                      <li class:list={['border-[3px] border-ink px-2.5 py-1 font-mono text-sm font-semibold shadow-brut-sm', fills[i % 3]]}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </Section>
+
+      <!-- EDUCATION -->
+      <Section id="education" title="Education" accent="yellow">
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+          {
+            education.map((school) => (
+              <article class="brut bg-paper p-4 md:p-6">
+                <p class="font-mono text-sm font-bold">{school.period}</p>
+                <h3 class="mt-1 font-display text-xl leading-tight font-black md:text-2xl">{school.name}</h3>
+                <p class="mt-2 text-lg">{school.degree}</p>
+                <p class="mt-3 flex flex-wrap items-center gap-3 font-mono text-sm">
+                  <span class="border-[3px] border-ink bg-green px-2 py-0.5 font-bold">{school.detail}</span>
+                  {school.location}
+                </p>
+              </article>
+            ))
+          }
+        </div>
+        <h3 class="mt-10 font-display text-lg font-black uppercase [font-stretch:110%]">Certifications</h3>
+        <ul class="mt-3 flex flex-wrap gap-3">
+          {certifications.map((cert) => <li class="-rotate-1 border-[3px] border-ink bg-pink px-3 py-1 font-mono text-sm font-bold shadow-brut-sm">{cert}</li>)}
+        </ul>
+      </Section>
+
+      <!-- CONTACT -->
+      <Section id="contact" title="Get in touch" accent="blue" filled>
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-7">
+            <p class="max-w-[40ch] text-lg leading-relaxed md:text-xl">
+              The fastest way to reach me is email. I’m based in {person.location}.
+            </p>
+            <a
+              href={`mailto:${person.email}`}
+              class="press mt-6 inline-block max-w-full bg-yellow px-4 py-3 font-display text-lg font-black break-all text-ink md:px-6 md:text-3xl"
+            >
+              {person.email}
+            </a>
+          </div>
+          <ul class="grid gap-5 lg:col-span-5">
+            {
+              socials.map((link, i) => (
+                <li class:list={[i % 2 ? 'rotate-1' : '-rotate-1']}>
+                  <a href={link.href} {...external} class="press block bg-white px-5 py-4 text-ink">
+                    <span class="block font-display text-2xl font-black uppercase [font-stretch:115%]">{link.label} <span aria-hidden="true">↗</span></span>
+                    <span class="mt-1 block font-mono text-sm break-all">{link.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </Section>
+    </main>
+
+    <footer class="mt-20">
+      <p
+        aria-hidden="true"
+        class="font-display text-[clamp(2.4rem,13vw,9rem)] leading-[0.85] font-black tracking-tight uppercase [font-stretch:125%]"
+      >
+        {person.firstName}<br />{person.lastName}
+      </p>
+      <p class="mt-6 font-mono text-sm">
+        © {year} {person.name} · Built with Astro · No cookies, no trackers.
+      </p>
+    </footer>
+  </div>
+</Base>

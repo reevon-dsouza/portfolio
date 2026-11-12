@@ -1,0 +1,79 @@
+---
+/**
+ * The HTML shell every page uses: <head> tags for search engines and social
+ * previews, fonts, and the "skip to content" link for keyboard users.
+ */
+import { Font } from 'astro:assets';
+import { person, socials } from '../data/resume';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = person.seoTitle, description = person.seoDescription } = Astro.props;
+
+// Absolute URLs are required for canonical and social-preview tags.
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+
+// Structured data so search engines know this page is about a person.
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  email: `mailto:${person.email}`,
+  url: Astro.site?.toString(),
+  image: ogImage.toString(),
+  address: { '@type': 'PostalAddress', addressCountry: person.location },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'St. Joseph Engineering College' },
+  sameAs: socials.map((s) => s.href),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f6f1e7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph (LinkedIn, WhatsApp, Slack…) and Twitter/X share previews -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${person.name}, ${person.role}`} />
+    <meta property="profile:first_name" content={person.firstName} />
+    <meta property="profile:last_name" content={person.lastName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Only the heading font is preloaded: it's the biggest thing on the first screen. -->
+    <Font cssVariable="--font-archivo" preload />
+    <Font cssVariable="--font-jetbrains" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  </head>
+  <body class="min-h-dvh antialiased">
+    <a
+      href="#main"
+      class="press sr-only bg-yellow px-4 py-2 font-mono text-sm font-bold focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+    >
+      Skip to content
+    </a>
+    <slot />
+  </body>
+</html>
