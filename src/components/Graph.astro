@@ -37,7 +37,7 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
   compact ? (
     <nav aria-label="Section map" data-graph class="graph-strip sticky top-14 z-30 h-12 snap-x snap-mandatory scroll-px-4 overflow-x-auto border-b-[3px] border-ink bg-paper md:top-16 lg:hidden">
       <ol class="flex h-full w-max items-center gap-2 px-4">
-        <li aria-hidden="true" class="label bg-ink px-2 py-1 text-paper">router</li>
+        <li aria-hidden="true" data-node="router" class="label bg-ink px-2 py-1 text-paper">router</li>
         {sections.map((s) => (
           <li class="snap-start">
             <a href={`#${s.id}`} data-node={s.id} class:list={['label block border-[3px] border-ink px-2 py-0.5', tint[s.accent]]}>
@@ -51,8 +51,10 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
     <nav aria-label="Section map" class="h-full">
       <svg data-graph viewBox="0 0 320 480" class="h-full w-full">
         <g aria-hidden="true">
-          <rect x="132" y="10" width="56" height="56" class="fill-ink" />
-          <text x="160" y="42" text-anchor="middle" class="fill-paper font-mono text-[11px] font-bold">router</text>
+          <g data-node="router">
+            <rect x="132" y="10" width="56" height="56" class="fill-ink" />
+            <text x="160" y="42" text-anchor="middle" class="fill-paper font-mono text-[11px] font-bold">router</text>
+          </g>
           <rect x="24" y="80" width="272" height="6" class="fill-ink" />
           {sections.map((s, i) => (
             <path data-edge={s.id} d={`M160 66 V96 H${trunkX} V${centreY(i)} H${nodeX}`} />

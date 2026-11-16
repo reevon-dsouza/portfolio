@@ -151,7 +151,7 @@
   The routing graph (Graph.astro). Section nodes are tinted at rest and filled
   when their section is on screen. A traced route draws its edge in blue.
 */
-[data-graph] [data-node] rect {
+[data-graph] [data-node]:not([data-node='router']) rect {
   fill-opacity: 0.25;
   transition: fill-opacity 200ms ease-out;
 }
