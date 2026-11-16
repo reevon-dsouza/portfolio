@@ -33,8 +33,12 @@
     background: var(--color-paper);
     color: var(--color-ink);
     scroll-behavior: smooth;
-    /* Jump targets land below the sticky top bar instead of under it. */
-    scroll-padding-top: 5rem;
+    /* Jump targets land below the sticky top bar (and, below lg, the graph strip) instead of under it. */
+    scroll-padding-top: 8rem;
+
+    @media (width >= 64rem) {
+      scroll-padding-top: 5rem;
+    }
   }
 
   body {
@@ -141,6 +145,51 @@
 
 .chaos h1 {
   rotate: 1deg;
+}
+
+/*
+  The routing graph (Graph.astro). Section nodes are tinted at rest and filled
+  when their section is on screen. A traced route draws its edge in blue.
+*/
+[data-graph] [data-node] rect {
+  fill-opacity: 0.25;
+  transition: fill-opacity 200ms ease-out;
+}
+
+[data-graph] [data-node].is-active rect {
+  fill-opacity: 1;
+}
+
+[data-graph] [data-node][data-accent='blue'].is-active text {
+  fill: #fff;
+}
+
+[data-edge] {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  /* Longer than the longest edge, so the trace can draw it from the router out. */
+  stroke-dasharray: 600;
+}
+
+[data-edge].is-trace {
+  stroke: var(--color-blue);
+  stroke-width: 5;
+  animation: trace 900ms ease-out forwards;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The phone strip scrolls sideways without showing a scrollbar. */
+.graph-strip {
+  scrollbar-width: none;
 }
 
 /* Easter egg: the route box shakes when a guardrail blocks a command. */

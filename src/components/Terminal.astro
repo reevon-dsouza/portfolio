@@ -72,7 +72,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
 </dialog>
 
 <script>
-  import type { Route } from '../data/resume';
+  import { sections as pageSections, type Route } from '../data/resume';
 
   interface TerminalData {
     name: string;
@@ -139,7 +139,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
       window.history.replaceState(null, '', `#${id}`);
     };
 
-    const sections = ['about', 'experience', 'projects', 'skills', 'education', 'resume', 'contact'];
+    const sections = pageSections.map((s) => s.id);
 
     const commands: Record<string, (args: string[]) => void> = {
       help: () => {

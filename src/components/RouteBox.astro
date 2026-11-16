@@ -6,17 +6,7 @@
  * It's also the site's navigation. Without JavaScript the search field stays
  * hidden and the plain list of section links still works.
  */
-import { routes } from '../data/resume';
-
-const sections = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
-  { id: 'resume', label: 'Résumé' },
-  { id: 'contact', label: 'Contact' },
-];
+import { routes, sections } from '../data/resume';
 ---
 
 <div class="brut relative bg-paper p-5 md:p-6" data-router data-routes={JSON.stringify(routes)}>

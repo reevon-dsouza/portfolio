@@ -1,0 +1,115 @@
+---
+/**
+ * The routing graph: a router node, a guardrail bar, and one node per page
+ * section, wired to the router by elbow edges. The node of the section on screen
+ * fills with its accent; a `route:trace` event lights up the edge to its target.
+ *
+ * `compact` is the phone version: a sticky strip of the same nodes under the nav.
+ * Without JavaScript both are plain lists of section links.
+ */
+import { sections } from '../data/resume';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+// Tailwind needs complete class names written out. Blue always gets white text when filled.
+const fill = { yellow: 'fill-yellow', pink: 'fill-pink', green: 'fill-green', blue: 'fill-blue' } as const;
+const tint = {
+  yellow: 'bg-yellow/25 [&.is-active]:bg-yellow',
+  pink: 'bg-pink/25 [&.is-active]:bg-pink',
+  green: 'bg-green/25 [&.is-active]:bg-green',
+  blue: 'bg-blue/25 [&.is-active]:bg-blue [&.is-active]:text-white',
+} as const;
+
+// Layout of the 320 × 480 drawing: router at the top, nodes stacked under it.
+const top = 104;
+const step = 46;
+const nodeX = 88;
+const nodeH = 34;
+const trunkX = 48;
+const centreY = (i: number) => top + i * step + nodeH / 2;
+---
+
+{
+  compact ? (
+    <nav aria-label="Section map" data-graph class="graph-strip sticky top-14 z-30 h-12 snap-x snap-mandatory scroll-px-4 overflow-x-auto border-b-[3px] border-ink bg-paper md:top-16 lg:hidden">
+      <ol class="flex h-full w-max items-center gap-2 px-4">
+        <li aria-hidden="true" class="label bg-ink px-2 py-1 text-paper">router</li>
+        {sections.map((s) => (
+          <li class="snap-start">
+            <a href={`#${s.id}`} data-node={s.id} class:list={['label block border-[3px] border-ink px-2 py-0.5', tint[s.accent]]}>
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  ) : (
+    <nav aria-label="Section map" class="h-full">
+      <svg data-graph viewBox="0 0 320 480" class="h-full w-full">
+        <g aria-hidden="true">
+          <rect x="132" y="10" width="56" height="56" class="fill-ink" />
+          <text x="160" y="42" text-anchor="middle" class="fill-paper font-mono text-[11px] font-bold">router</text>
+          <rect x="24" y="80" width="272" height="6" class="fill-ink" />
+          {sections.map((s, i) => (
+            <path data-edge={s.id} d={`M160 66 V96 H${trunkX} V${centreY(i)} H${nodeX}`} />
+          ))}
+        </g>
+        {sections.map((s, i) => (
+          <a href={`#${s.id}`}>
+            <g data-node={s.id} data-accent={s.accent}>
+              <rect x={nodeX} y={top + i * step} width="208" height={nodeH} class:list={['stroke-ink', fill[s.accent]]} stroke-width="3" />
+              <text x={nodeX + 12} y={centreY(i) + 4} class="fill-ink font-mono text-[12px] font-bold tracking-wider uppercase">
+                {s.label}
+              </text>
+            </g>
+          </a>
+        ))}
+      </svg>
+    </nav>
+  )
+}
+
+<script>
+  // Every [data-graph] on the page (the sticky side graph and the phone strip) follows the reader.
+  const graphs = document.querySelectorAll<HTMLElement | SVGSVGElement>('[data-graph]');
+
+  const setActive = (id: string) =>
+    graphs.forEach((graph) => {
+      graph.dataset.active = id;
+      graph.querySelectorAll<HTMLElement | SVGGElement>('[data-node]').forEach((node) => {
+        const on = node.dataset.node === id;
+        node.classList.toggle('is-active', on);
+        const link = node.closest('a');
+        if (on) link?.setAttribute('aria-current', 'location');
+        else link?.removeAttribute('aria-current');
+        // The phone strip scrolls sideways so the active node stays in view.
+        if (on && graph instanceof HTMLElement && node instanceof HTMLElement) graph.scrollLeft = node.offsetLeft - 16;
+      });
+    });
+
+  // A thin band a little above the middle of the screen decides which section is "on screen".
+  const observer = new IntersectionObserver(
+    (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
+    { rootMargin: '-40% 0px -55% 0px' },
+  );
+  document.querySelectorAll('section[id]').forEach((section) => observer.observe(section));
+
+  // Flash the edge to a route's target. Targets inside a section (e.g. a project) light their section's edge.
+  const timers = new Map<Element, number>();
+  window.addEventListener('route:trace', (event) => {
+    const { target } = (event as CustomEvent<{ target: string }>).detail;
+    const id = document.getElementById(target)?.closest('section[id]')?.id ?? target;
+    document.querySelectorAll(`[data-edge="${CSS.escape(id)}"]`).forEach((edge) => {
+      edge.parentNode?.append(edge); // draw it over the other edges
+      edge.classList.remove('is-trace');
+      edge.getBoundingClientRect(); // restart the animation if it is already running
+      edge.classList.add('is-trace');
+      clearTimeout(timers.get(edge));
+      timers.set(edge, window.setTimeout(() => edge.classList.remove('is-trace'), 900));
+    });
+  });
+</script>

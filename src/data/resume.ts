@@ -239,6 +239,21 @@ export const education: School[] = [
 export const certifications: string[] = ['AWS Educate: Introduction to Cloud 101'];
 
 /**
+ * The page's sections, in page order. The nav, the route box, the terminal and
+ * the routing graph all read this list. `accent` is the section's colour.
+ */
+export const sections: { id: string; label: string; accent: 'yellow' | 'pink' | 'green' | 'blue' }[] = [
+  { id: 'about', label: 'About', accent: 'yellow' },
+  { id: 'trace', label: 'Trace', accent: 'pink' },
+  { id: 'experience', label: 'Experience', accent: 'pink' },
+  { id: 'projects', label: 'Projects', accent: 'blue' },
+  { id: 'skills', label: 'Skills', accent: 'green' },
+  { id: 'education', label: 'Education', accent: 'yellow' },
+  { id: 'resume', label: 'Résumé', accent: 'pink' },
+  { id: 'contact', label: 'Contact', accent: 'blue' },
+];
+
+/**
  * Keyword rules for the "route me" box in the hero. Checked top to bottom;
  * the first match wins. Like the chatbot I built: regex first, no LLM needed.
  */

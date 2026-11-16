@@ -7,6 +7,7 @@ import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import Terminal from '../components/Terminal.astro';
+import Graph from '../components/Graph.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
@@ -38,8 +39,18 @@ const contactCards = [
 
   <div id="top" class="mx-auto max-w-6xl px-4 md:px-8">
     <Hero />
+  </div>
 
-    <main id="main" tabindex="-1" class="outline-none">
+  <!-- Phones and tablets: the graph as a sticky strip under the nav. -->
+  <Graph compact />
+
+  <!-- From lg up the page splits: the routing graph stays put on the left while the sections scroll. -->
+  <div class="lg:grid lg:grid-cols-12">
+    <aside class="hidden border-r-[3px] border-ink bg-paper p-6 lg:sticky lg:top-16 lg:col-span-4 lg:block lg:h-[calc(100svh-4rem)]">
+      <Graph />
+    </aside>
+
+    <main id="main" tabindex="-1" class="px-4 outline-none md:px-8 lg:col-span-8 lg:px-12">
       <!-- ABOUT -->
       <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
@@ -293,7 +304,9 @@ const contactCards = [
         </ul>
       </Section>
     </main>
+  </div>
 
+  <div class="mx-auto max-w-6xl px-4 md:px-8">
     <footer class="mt-28 border-t-[3px] border-ink pt-10 pb-24 md:mt-40">
       <p
         aria-hidden="true"
