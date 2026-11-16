@@ -33,3 +33,6 @@ lighthouse*.json
 .DS_Store
 Thumbs.db
 .idea/
+
+# --- Design-skill working files ---
+.taste-skill/
