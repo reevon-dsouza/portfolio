@@ -45,268 +45,268 @@ const contactCards = [
   <Graph compact />
 
   <!-- From lg up the page splits: the routing graph stays put on the left while the sections scroll. -->
-  <div class="lg:grid lg:grid-cols-12">
-    <aside class="hidden border-r-[3px] border-ink bg-paper p-6 lg:sticky lg:top-16 lg:col-span-4 lg:block lg:h-[calc(100svh-4rem)]">
-      <Graph />
-    </aside>
+  <div class="mx-auto max-w-6xl px-4 md:px-8">
+    <div class="lg:grid lg:grid-cols-12">
+      <aside class="hidden border-r-[3px] border-ink bg-paper py-6 pr-6 lg:sticky lg:top-16 lg:col-span-4 lg:block lg:h-[calc(100svh-4rem)]">
+        <Graph />
+      </aside>
 
-    <main id="main" tabindex="-1" class="px-4 outline-none md:px-8 lg:col-span-8 lg:px-12">
-      <!-- ABOUT -->
-      <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <p class="font-display text-2xl leading-tight font-black uppercase md:text-4xl lg:col-span-5">
-            {person.aboutStatement}
-          </p>
-          <div class="space-y-4 text-lg leading-relaxed lg:col-span-7">
-            {about.map((paragraph) => <p>{paragraph}</p>)}
-          </div>
-        </div>
-
-        <ul class:list={['mt-14 grid grid-cols-2 lg:grid-cols-4', table]}>
-          {
-            stats.map((stat, i) => (
-              <li class:list={[cell, fills[i % fills.length], 'p-4 md:p-6']}>
-                <span class="block font-display text-4xl leading-none font-black md:text-6xl">
-                  {stat.value}
-                  {stat.unit}
-                </span>
-                <span class="label mt-3 block text-xs leading-snug normal-case md:text-[0.8125rem]">{stat.label}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </Section>
-
-      <!-- EXPERIENCE -->
-      <Section id="experience" accent="pink" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
-        {
-          experience.map((job) => (
-            <article id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
-              <div class="md:col-span-3">
-                <p class="label inline-block border-2 border-ink bg-pink px-2 py-0.5">{job.period}</p>
-                <p class="label mt-2">{job.location}</p>
-              </div>
-              <div class="md:col-span-9">
-                <h3 class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">{job.role}</h3>
-                <p class="mt-1 text-lg font-semibold">{job.org}</p>
-
-                {job.groups.map((group) => (
-                  <div class="mt-8">
-                    {group.title && (
-                      <h4 class="flex flex-wrap items-center gap-3 font-display text-lg font-extrabold uppercase md:text-xl">
-                        {group.title}
-                        {group.badge && <span class="label bg-blue px-2 py-0.5 text-xs text-white">{group.badge}</span>}
-                      </h4>
-                    )}
-                    <ul class="square-list mt-4 max-w-[70ch] space-y-3 leading-relaxed">
-                      {group.points.map((point) => (
-                        <li>{point}</li>
-                      ))}
-                    </ul>
-                    {group.stack && (
-                      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
-                        {group.stack.map((tech) => (
-                          <li class={tag}>{tech}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))
-        }
-      </Section>
-
-      <!-- PROJECTS -->
-      <Section id="projects" accent="blue" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
-        {
-          projects.map((project, i) => (
-            <article id={project.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
-              <p aria-hidden="true" class="self-start justify-self-start border-[3px] border-ink bg-blue px-2 py-1 font-display text-2xl leading-none font-black text-white shadow-brut-sm md:col-span-1 md:text-3xl">
-                {pad2(i + 1)}
-              </p>
-              <div class="md:col-span-11">
-                <h3 class="font-display text-3xl leading-[0.95] font-black uppercase md:text-5xl">{project.name}</h3>
-                <p class="mt-3 max-w-[60ch] text-lg">{project.summary}</p>
-
-                <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-                  <div class="lg:col-span-7">
-                    <ul class="square-list max-w-[60ch] space-y-3 leading-relaxed">
-                      {project.points.map((point) => (
-                        <li>{point}</li>
-                      ))}
-                    </ul>
-                    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
-                      {project.stack.map((t) => (
-                        <li class={tag}>{t}</li>
-                      ))}
-                    </ul>
-                    {project.links && (
-                      <p class="mt-6 flex flex-wrap gap-3">
-                        {project.links.map((link) => (
-                          <a href={link.href} {...external} class="press label bg-yellow px-4 py-2">
-                            {link.label} <span aria-hidden="true">↗</span>
-                          </a>
-                        ))}
-                      </p>
-                    )}
-                  </div>
-
-                  <!-- The pipeline, drawn as a stack of boxes joined by arrows. -->
-                  <div class="lg:col-span-5">
-                    <p class="label mb-3">Pipeline</p>
-                    <ol class="flex flex-wrap items-center gap-y-3 lg:flex-col lg:items-stretch lg:gap-y-0" aria-label="Pipeline stages">
-                      {project.pipeline.map((stage, j) => (
-                        <li class="flex items-center lg:flex-col lg:items-stretch">
-                          <span class:list={['label border-[3px] border-ink px-3 py-1.5 shadow-brut-sm', j === project.pipeline.length - 1 ? 'bg-ink text-paper' : fills[j % fills.length]]}>
-                            {stage}
-                          </span>
-                          {j < project.pipeline.length - 1 && (
-                            <span aria-hidden="true" class="px-1.5 font-mono text-lg font-black lg:py-0.5 lg:text-center">
-                              <span class="lg:hidden">→</span>
-                              <span class="hidden lg:inline">↓</span>
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))
-        }
-      </Section>
-
-      <!-- SKILLS -->
-      <Section id="skills" accent="green" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
-        <ul class:list={['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', table]}>
-          {
-            skills.map((group, i) => (
-              <li class:list={[cell, 'bg-paper p-5']}>
-                <h3 class="flex items-baseline gap-2">
-                  <span class="label">{pad2(i + 1)}</span>
-                  <span class="font-display text-lg font-black uppercase">{group.name}</span>
-                </h3>
-                <ul class="mt-4 flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <li class:list={['border-2 border-ink px-2 py-0.5 font-mono text-xs font-semibold shadow-brut-sm', fills[i % 3]]}>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))
-          }
-        </ul>
-      </Section>
-
-      <!-- EDUCATION -->
-      <Section
-        id="education"
-        accent="yellow"
-        index={5}
-        label="Education"
-        meta={`${education.length} schools · ${certifications.length} cert`}
-        title="Education"
-      >
-        <ul class:list={['grid grid-cols-1 md:grid-cols-2', table]}>
-          {
-            education.map((school) => (
-              <li class:list={[cell, 'bg-paper p-5 md:p-7']}>
-                <p class="label">{school.period}</p>
-                <h3 class="mt-3 font-display text-xl leading-tight font-black uppercase md:text-2xl">{school.name}</h3>
-                <p class="mt-2 text-lg">{school.degree}</p>
-                <p class="mt-3 flex flex-wrap items-center gap-3">
-                  <span class="label border-2 border-ink bg-green px-2 py-0.5">{school.detail}</span>
-                  <span class="label">{school.location}</span>
-                </p>
-              </li>
-            ))
-          }
-        </ul>
-        <h3 class="label mt-12">Certifications</h3>
-        <ul class="mt-4 flex flex-wrap gap-3">
-          {certifications.map((cert) => <li class="label -rotate-1 border-[3px] border-ink bg-pink px-3 py-1.5 shadow-brut-sm">{cert}</li>)}
-        </ul>
-      </Section>
-
-      <!-- RÉSUMÉ -->
-      <Section id="resume" accent="pink" index={6} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
-        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-          <!-- The preview: page one of the PDF, framed like a sheet on a desk. Click to open the PDF. -->
-          <a
-            href={person.resume.file}
-            target="_blank"
-            rel="noopener"
-            class="group brut block bg-white p-3 lg:col-span-7 md:p-5"
-          >
-            <span class="block max-h-[26rem] -rotate-1 overflow-hidden border-2 border-ink transition-transform group-hover:rotate-0 group-focus-visible:rotate-0 md:max-h-[38rem]">
-              <Picture
-                src={resumePreview}
-                formats={['avif', 'webp']}
-                widths={[400, 700, 1000]}
-                sizes="(min-width: 1024px) 620px, calc(100vw - 4rem)"
-                alt={`Preview of page one of ${person.name}'s resume`}
-                class="block h-auto w-full"
-              />
-            </span>
-            <span class="label mt-3 flex items-center justify-between">
-              <span>Page 1 of 1</span>
-              <span>Click to open <span aria-hidden="true">↗</span></span>
-            </span>
-          </a>
-
-          <div class="lg:col-span-5">
-            <p class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
-              Same story, formatted for applications.
+      <main id="main" tabindex="-1" class="outline-none lg:col-span-8 lg:pl-12">
+        <!-- ABOUT -->
+        <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+            <p class="font-display text-2xl leading-tight font-black uppercase md:text-4xl lg:col-span-5">
+              {person.aboutStatement}
             </p>
-            <p class="mt-4 text-lg leading-relaxed">
-              Everything on this page as a single PDF, laid out for recruiters and applicant tracking systems.
-              Last updated {person.resume.updated}.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-4">
-              <a href={person.resume.file} download class="press label bg-yellow px-5 py-3">
-                Download PDF <span aria-hidden="true">↓</span>
-              </a>
-              <a href={person.resume.file} target="_blank" rel="noopener" class="press label bg-white px-5 py-3">
-                Open in new tab <span aria-hidden="true">↗</span>
-              </a>
+            <div class="space-y-4 text-lg leading-relaxed lg:col-span-7">
+              {about.map((paragraph) => <p>{paragraph}</p>)}
             </div>
           </div>
-        </div>
-      </Section>
 
-      <!-- CONTACT -->
-      <Section id="contact" accent="blue" index={7} label="Contact" meta={person.location} title="Get in touch">
-        <p class="max-w-[46ch] text-lg leading-relaxed md:text-xl">
-          Email is the fastest way to reach me. I’m also on GitHub and LinkedIn.
-        </p>
-        <ul class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            contactCards.map((card) => (
-              <li>
-                <a
-                  href={card.href}
-                  {...(card.href.startsWith('http') ? external : {})}
-                  class="press flex h-full items-start justify-between gap-4 bg-white p-5"
-                >
-                  <span class="min-w-0">
-                    <span class="label inline-block border-2 border-ink bg-yellow px-2 py-0.5">{card.label}</span>
-                    <span class="mt-2 block font-semibold break-all">{card.value}</span>
+          <ul class:list={['mt-14 grid grid-cols-2 lg:grid-cols-4', table]}>
+            {
+              stats.map((stat, i) => (
+                <li class:list={[cell, fills[i % fills.length], 'p-4 md:p-6']}>
+                  <span class="block font-display text-4xl leading-none font-black md:text-6xl">
+                    {stat.value}
+                    {stat.unit}
                   </span>
-                  <span aria-hidden="true" class="font-mono text-lg font-black">↗</span>
-                </a>
-              </li>
+                  <span class="label mt-3 block text-xs leading-snug normal-case md:text-[0.8125rem]">{stat.label}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </Section>
+
+        <!-- EXPERIENCE -->
+        <Section id="experience" accent="pink" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
+          {
+            experience.map((job) => (
+              <article id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
+                <div class="md:col-span-3">
+                  <p class="label inline-block border-2 border-ink bg-pink px-2 py-0.5">{job.period}</p>
+                  <p class="label mt-2">{job.location}</p>
+                </div>
+                <div class="md:col-span-9">
+                  <h3 class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">{job.role}</h3>
+                  <p class="mt-1 text-lg font-semibold">{job.org}</p>
+
+                  {job.groups.map((group) => (
+                    <div class="mt-8">
+                      {group.title && (
+                        <h4 class="flex flex-wrap items-center gap-3 font-display text-lg font-extrabold uppercase md:text-xl">
+                          {group.title}
+                          {group.badge && <span class="label bg-blue px-2 py-0.5 text-xs text-white">{group.badge}</span>}
+                        </h4>
+                      )}
+                      <ul class="square-list mt-4 max-w-[70ch] space-y-3 leading-relaxed">
+                        {group.points.map((point) => (
+                          <li>{point}</li>
+                        ))}
+                      </ul>
+                      {group.stack && (
+                        <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
+                          {group.stack.map((tech) => (
+                            <li class={tag}>{tech}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </article>
             ))
           }
-        </ul>
-      </Section>
-    </main>
-  </div>
+        </Section>
 
-  <div class="mx-auto max-w-6xl px-4 md:px-8">
+        <!-- PROJECTS -->
+        <Section id="projects" accent="blue" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
+          {
+            projects.map((project, i) => (
+              <article id={project.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
+                <p aria-hidden="true" class="self-start justify-self-start border-[3px] border-ink bg-blue px-2 py-1 font-display text-2xl leading-none font-black text-white shadow-brut-sm md:col-span-1 md:text-3xl">
+                  {pad2(i + 1)}
+                </p>
+                <div class="md:col-span-11">
+                  <h3 class="font-display text-3xl leading-[0.95] font-black uppercase md:text-5xl">{project.name}</h3>
+                  <p class="mt-3 max-w-[60ch] text-lg">{project.summary}</p>
+
+                  <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    <div class="lg:col-span-7">
+                      <ul class="square-list max-w-[60ch] space-y-3 leading-relaxed">
+                        {project.points.map((point) => (
+                          <li>{point}</li>
+                        ))}
+                      </ul>
+                      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
+                        {project.stack.map((t) => (
+                          <li class={tag}>{t}</li>
+                        ))}
+                      </ul>
+                      {project.links && (
+                        <p class="mt-6 flex flex-wrap gap-3">
+                          {project.links.map((link) => (
+                            <a href={link.href} {...external} class="press label bg-yellow px-4 py-2">
+                              {link.label} <span aria-hidden="true">↗</span>
+                            </a>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+
+                    <!-- The pipeline, drawn as a stack of boxes joined by arrows. -->
+                    <div class="lg:col-span-5">
+                      <p class="label mb-3">Pipeline</p>
+                      <ol class="flex flex-wrap items-center gap-y-3 lg:flex-col lg:items-stretch lg:gap-y-0" aria-label="Pipeline stages">
+                        {project.pipeline.map((stage, j) => (
+                          <li class="flex items-center lg:flex-col lg:items-stretch">
+                            <span class:list={['label border-[3px] border-ink px-3 py-1.5 shadow-brut-sm', j === project.pipeline.length - 1 ? 'bg-ink text-paper' : fills[j % fills.length]]}>
+                              {stage}
+                            </span>
+                            {j < project.pipeline.length - 1 && (
+                              <span aria-hidden="true" class="px-1.5 font-mono text-lg font-black lg:py-0.5 lg:text-center">
+                                <span class="lg:hidden">→</span>
+                                <span class="hidden lg:inline">↓</span>
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+        </Section>
+
+        <!-- SKILLS -->
+        <Section id="skills" accent="green" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
+          <ul class:list={['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', table]}>
+            {
+              skills.map((group, i) => (
+                <li class:list={[cell, 'bg-paper p-5']}>
+                  <h3 class="flex items-baseline gap-2">
+                    <span class="label">{pad2(i + 1)}</span>
+                    <span class="font-display text-lg font-black uppercase">{group.name}</span>
+                  </h3>
+                  <ul class="mt-4 flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <li class:list={['border-2 border-ink px-2 py-0.5 font-mono text-xs font-semibold shadow-brut-sm', fills[i % 3]]}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))
+            }
+          </ul>
+        </Section>
+
+        <!-- EDUCATION -->
+        <Section
+          id="education"
+          accent="yellow"
+          index={5}
+          label="Education"
+          meta={`${education.length} schools · ${certifications.length} cert`}
+          title="Education"
+        >
+          <ul class:list={['grid grid-cols-1 md:grid-cols-2', table]}>
+            {
+              education.map((school) => (
+                <li class:list={[cell, 'bg-paper p-5 md:p-7']}>
+                  <p class="label">{school.period}</p>
+                  <h3 class="mt-3 font-display text-xl leading-tight font-black uppercase md:text-2xl">{school.name}</h3>
+                  <p class="mt-2 text-lg">{school.degree}</p>
+                  <p class="mt-3 flex flex-wrap items-center gap-3">
+                    <span class="label border-2 border-ink bg-green px-2 py-0.5">{school.detail}</span>
+                    <span class="label">{school.location}</span>
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+          <h3 class="label mt-12">Certifications</h3>
+          <ul class="mt-4 flex flex-wrap gap-3">
+            {certifications.map((cert) => <li class="label -rotate-1 border-[3px] border-ink bg-pink px-3 py-1.5 shadow-brut-sm">{cert}</li>)}
+          </ul>
+        </Section>
+
+        <!-- RÉSUMÉ -->
+        <Section id="resume" accent="pink" index={6} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
+          <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <!-- The preview: page one of the PDF, framed like a sheet on a desk. Click to open the PDF. -->
+            <a
+              href={person.resume.file}
+              target="_blank"
+              rel="noopener"
+              class="group brut block bg-white p-3 lg:col-span-7 md:p-5"
+            >
+              <span class="block max-h-[26rem] -rotate-1 overflow-hidden border-2 border-ink transition-transform group-hover:rotate-0 group-focus-visible:rotate-0 md:max-h-[38rem]">
+                <Picture
+                  src={resumePreview}
+                  formats={['avif', 'webp']}
+                  widths={[400, 700, 1000]}
+                  sizes="(min-width: 1024px) 620px, calc(100vw - 4rem)"
+                  alt={`Preview of page one of ${person.name}'s resume`}
+                  class="block h-auto w-full"
+                />
+              </span>
+              <span class="label mt-3 flex items-center justify-between">
+                <span>Page 1 of 1</span>
+                <span>Click to open <span aria-hidden="true">↗</span></span>
+              </span>
+            </a>
+
+            <div class="lg:col-span-5">
+              <p class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
+                Same story, formatted for applications.
+              </p>
+              <p class="mt-4 text-lg leading-relaxed">
+                Everything on this page as a single PDF, laid out for recruiters and applicant tracking systems.
+                Last updated {person.resume.updated}.
+              </p>
+              <div class="mt-8 flex flex-wrap gap-4">
+                <a href={person.resume.file} download class="press label bg-yellow px-5 py-3">
+                  Download PDF <span aria-hidden="true">↓</span>
+                </a>
+                <a href={person.resume.file} target="_blank" rel="noopener" class="press label bg-white px-5 py-3">
+                  Open in new tab <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </Section>
+
+        <!-- CONTACT -->
+        <Section id="contact" accent="blue" index={7} label="Contact" meta={person.location} title="Get in touch">
+          <p class="max-w-[46ch] text-lg leading-relaxed md:text-xl">
+            Email is the fastest way to reach me. I’m also on GitHub and LinkedIn.
+          </p>
+          <ul class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {
+              contactCards.map((card) => (
+                <li>
+                  <a
+                    href={card.href}
+                    {...(card.href.startsWith('http') ? external : {})}
+                    class="press flex h-full items-start justify-between gap-4 bg-white p-5"
+                  >
+                    <span class="min-w-0">
+                      <span class="label inline-block border-2 border-ink bg-yellow px-2 py-0.5">{card.label}</span>
+                      <span class="mt-2 block font-semibold break-all">{card.value}</span>
+                    </span>
+                    <span aria-hidden="true" class="font-mono text-lg font-black">↗</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </Section>
+      </main>
+    </div>
+
     <footer class="mt-28 border-t-[3px] border-ink pt-10 pb-24 md:mt-40">
       <p
         aria-hidden="true"
