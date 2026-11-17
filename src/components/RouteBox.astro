@@ -40,7 +40,7 @@ import { routes, sections } from '../data/resume';
         </li>
       </ol>
       <div class="h-1 bg-ink/10" aria-hidden="true">
-        <div class="h-full origin-left scale-x-0 bg-ink" data-trace-bar></div>
+        <div class="h-full origin-left bg-ink" data-trace-bar></div>
       </div>
       <p class="mt-2 min-h-[3lh]" data-trace-hint>Regex fast path. No LLM involved.</p>
     </div>
@@ -125,6 +125,7 @@ import { routes, sections } from '../data/resume';
       bar.style.transform = 'scaleX(1)';
       missTimer = window.setTimeout(() => (hint.textContent = missHint), 1200);
     });
+    resetTrace(); // start the bar at zero width
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
