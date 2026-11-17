@@ -27,9 +27,23 @@ import { routes, sections } from '../data/resume';
       />
       <button type="submit" class="press label cursor-pointer bg-yellow px-4">Go</button>
     </div>
-    <p id="route-status" aria-live="polite" class="mt-3 min-h-[3lh] font-mono text-sm leading-snug" data-router-status>
-      Regex fast path. No LLM involved.
-    </p>
+    <div aria-live="polite" class="mt-3 font-mono text-sm leading-snug">
+      <ol id="route-status" class="divide-y-2 divide-ink/20 border-y-2 border-ink" data-trace data-router-status>
+        <li class="flex justify-between gap-3 py-1">
+          <span>guardrail</span><span class="text-right">ok 0.0 ms</span>
+        </li>
+        <li class="flex justify-between gap-3 py-1">
+          <span>regex fast path</span><span class="min-w-0 text-right break-words" data-trace-value>waiting</span>
+        </li>
+        <li class="flex justify-between gap-3 py-1">
+          <span>target</span><span class="min-w-0 text-right break-words" data-trace-value>—</span>
+        </li>
+      </ol>
+      <div class="h-1 bg-ink/10" aria-hidden="true">
+        <div class="h-full origin-left scale-x-0 bg-ink" data-trace-bar></div>
+      </div>
+      <p class="mt-2 min-h-[3lh]" data-trace-hint>Regex fast path. No LLM involved.</p>
+    </div>
   </form>
 
   <nav aria-label="Sections">
@@ -56,14 +70,16 @@ import { routes, sections } from '../data/resume';
   const box = document.querySelector<HTMLElement>('[data-router]');
   const form = box?.querySelector<HTMLFormElement>('[data-router-form]');
   const input = form?.querySelector<HTMLInputElement>('input');
-  const status = form?.querySelector<HTMLElement>('[data-router-status]');
+  const values = form?.querySelectorAll<HTMLElement>('[data-trace-value]');
+  const bar = form?.querySelector<HTMLElement>('[data-trace-bar]');
+  const hint = form?.querySelector<HTMLElement>('[data-trace-hint]');
 
-  if (box && form && input && status) {
+  if (box && form && input && values?.length === 2 && bar && hint) {
     const routes = (JSON.parse(box.dataset.routes ?? '[]') as Route[]).map((r) => ({
       ...r,
       regex: new RegExp(r.pattern, 'i'),
     }));
-    const defaultText = status.textContent ?? '';
+    const defaultHint = hint.textContent ?? '';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // JavaScript works, so show the search field.
@@ -77,18 +93,37 @@ import { routes, sections } from '../data/resume';
       return null;
     };
 
+    const missHint = 'No fast path. A real router would ask the LLM now. Try "agents" or "rag".';
+    let missTimer: number | undefined;
+
+    const resetTrace = () => {
+      clearTimeout(missTimer);
+      bar.style.transition = 'none';
+      bar.style.transform = 'scaleX(0)';
+      values[0].textContent = 'waiting';
+      values[1].textContent = '—';
+      hint.textContent = defaultHint;
+    };
+
     input.addEventListener('input', () => {
       const query = input.value.trim();
-      if (!query) {
-        status.textContent = defaultText;
-        return;
-      }
+      resetTrace();
+      if (!query) return;
       const start = performance.now();
       const hit = findRoute(query);
       const ms = (performance.now() - start).toFixed(2);
-      status.textContent = hit
-        ? `Matched "${hit.word}" in ${ms} ms → ${hit.route.label}. Press Enter.`
-        : 'No fast path. A real router would ask the LLM now. Try "agents" or "rag".';
+      if (hit) {
+        values[0].textContent = `matched "${hit.word}" in ${ms} ms`;
+        values[1].textContent = hit.route.label;
+        window.dispatchEvent(new CustomEvent('route:trace', { detail: { target: hit.route.target } }));
+        return;
+      }
+      values[0].textContent = 'no fast path';
+      values[1].textContent = 'LLM router · ~1.2 s';
+      bar.getBoundingClientRect(); // flush the reset so the transition restarts from zero
+      bar.style.transition = 'transform 1.2s linear';
+      bar.style.transform = 'scaleX(1)';
+      missTimer = window.setTimeout(() => (hint.textContent = missHint), 1200);
     });
 
     form.addEventListener('submit', (event) => {
