@@ -11,7 +11,7 @@ import Graph from '../components/Graph.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
-import { about, certifications, education, experience, person, projects, skills, socials, stats } from '../data/resume';
+import { about, certifications, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
 // File size of the downloadable PDF, read at build time so it's always accurate.
@@ -78,8 +78,38 @@ const contactCards = [
           </ul>
         </Section>
 
+        <!-- TRACE -->
+        <Section id="trace" accent="pink" index={2} label="Trace" meta="Vyom-ni · property assistant" title="A request, traced">
+          <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
+            <p class="text-lg leading-relaxed lg:col-span-5">{requestTraceIntro}</p>
+            <div class="slip-shadow w-full max-w-[460px] lg:col-span-7">
+              <div class="slip bg-white">
+                {
+                  requestTrace.map((group) => (
+                    <div class="border-b-[3px] border-ink px-4 py-3 last:border-b-0">
+                      <p class="label mb-1 inline-block bg-yellow px-1.5">{group.group}</p>
+                      {group.rows.map((row) => (
+                        <p class="flex items-baseline gap-2 py-1 font-mono text-sm font-semibold">
+                          <span class="min-w-0">{row.step}</span>
+                          <span aria-hidden="true" class="mb-1 min-w-4 flex-1 self-end border-b-[3px] border-dotted border-ink" />
+                          <span class="shrink-0 text-right whitespace-nowrap tabular-nums">{row.value}</span>
+                        </p>
+                      ))}
+                    </div>
+                  ))
+                }
+                <p class="flex items-baseline gap-2 bg-ink px-4 pt-3 pb-6 font-mono text-sm font-bold text-paper">
+                  <span class="min-w-0">{requestTraceResult.label}</span>
+                  <span aria-hidden="true" class="mb-1 min-w-4 flex-1 self-end border-b-[3px] border-dotted border-paper" />
+                  <span class="shrink-0 text-right whitespace-nowrap tabular-nums">{requestTraceResult.value}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </Section>
+
         <!-- EXPERIENCE -->
-        <Section id="experience" accent="pink" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
+        <Section id="experience" accent="pink" index={3} label="Experience" meta={`${experience.length} roles`} title="Work so far">
           {
             experience.map((job) => (
               <article id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
@@ -120,7 +150,7 @@ const contactCards = [
         </Section>
 
         <!-- PROJECTS -->
-        <Section id="projects" accent="blue" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
+        <Section id="projects" accent="blue" index={4} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
           {
             projects.map((project, i) => (
               <article id={project.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
@@ -181,7 +211,7 @@ const contactCards = [
         </Section>
 
         <!-- SKILLS -->
-        <Section id="skills" accent="green" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
+        <Section id="skills" accent="green" index={5} label="Skills" meta={`${skills.length} stacks`} title="The stack">
           <ul class:list={['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', table]}>
             {
               skills.map((group, i) => (
@@ -207,7 +237,7 @@ const contactCards = [
         <Section
           id="education"
           accent="yellow"
-          index={5}
+          index={6}
           label="Education"
           meta={`${education.length} schools · ${certifications.length} cert`}
           title="Education"
@@ -234,7 +264,7 @@ const contactCards = [
         </Section>
 
         <!-- RÉSUMÉ -->
-        <Section id="resume" accent="pink" index={6} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
+        <Section id="resume" accent="pink" index={7} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
           <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             <!-- The preview: page one of the PDF, framed like a sheet on a desk. Click to open the PDF. -->
             <a
@@ -280,7 +310,7 @@ const contactCards = [
         </Section>
 
         <!-- CONTACT -->
-        <Section id="contact" accent="blue" index={7} label="Contact" meta={person.location} title="Get in touch">
+        <Section id="contact" accent="blue" index={8} label="Contact" meta={person.location} title="Get in touch">
           <p class="max-w-[46ch] text-lg leading-relaxed md:text-xl">
             Email is the fastest way to reach me. I’m also on GitHub and LinkedIn.
           </p>

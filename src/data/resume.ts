@@ -128,6 +128,28 @@ export const stats: Stat[] = [
   { value: '43', label: 'pytest cases guarding a client chatbot' },
 ];
 
+/** The itinerary slip in the "Trace" section: one request through the Vyom-ni chatbot. */
+export const requestTrace: { group: string; rows: { step: string; value: string }[] }[] = [
+  { group: 'Entry', rows: [{ step: 'Guardrail nodes', value: 'scope + injection check' }] },
+  {
+    group: 'Routing',
+    rows: [
+      { step: 'Regex fast path', value: '< 1 ms' },
+      { step: 'Gemini router (no match only)', value: '~1.2 s' },
+    ],
+  },
+  { group: 'Agents', rows: [{ step: 'property · site-visit · support · HR', value: 'one per intent' }] },
+  { group: 'Reply', rows: [{ step: 'FastAPI SSE stream', value: 'token by token' }] },
+];
+
+export const requestTraceResult: { label: string; value: string } = {
+  label: 'Common queries routed',
+  value: '< 1 ms, was 1.2 s',
+};
+
+export const requestTraceIntro =
+  'A regex sits in front of the LLM, so common questions never wait on a model call; only the odd ones do.';
+
 export const experience: Job[] = [
   {
     id: 'vyom-ni',

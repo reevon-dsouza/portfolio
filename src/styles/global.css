@@ -91,6 +91,27 @@
   }
 }
 
+/*
+  The itinerary slip: ink border on top and sides, zigzag bottom edge like torn paper.
+  clip-path also clips box-shadow, so the hard shadow lives on a wrapper (.slip-shadow)
+  as a drop-shadow filter, which follows the zigzag.
+*/
+@utility slip {
+  border: 3px solid var(--color-ink);
+  border-bottom: 0;
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 12px),
+    95% 100%, 90% calc(100% - 12px), 85% 100%, 80% calc(100% - 12px), 75% 100%, 70% calc(100% - 12px),
+    65% 100%, 60% calc(100% - 12px), 55% 100%, 50% calc(100% - 12px), 45% 100%, 40% calc(100% - 12px),
+    35% 100%, 30% calc(100% - 12px), 25% 100%, 20% calc(100% - 12px), 15% 100%, 10% calc(100% - 12px),
+    5% 100%, 0 calc(100% - 12px)
+  );
+}
+
+@utility slip-shadow {
+  filter: drop-shadow(6px 6px 0 var(--color-ink));
+}
+
 /* Small uppercase label used for section numbers, dates and metadata. */
 @utility label {
   font-family: var(--font-mono);
