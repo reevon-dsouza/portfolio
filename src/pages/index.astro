@@ -89,18 +89,18 @@ const contactCards = [
                     <div class="border-b-[3px] border-ink px-4 py-3 last:border-b-0">
                       <p class="label mb-1 inline-block bg-yellow px-1.5">{group.group}</p>
                       {group.rows.map((row) => (
-                        <p class="flex items-baseline gap-2 py-1 font-mono text-sm font-semibold">
+                        <p class="flex items-end gap-2 py-1 font-mono text-sm font-semibold">
                           <span class="min-w-0">{row.step}</span>
-                          <span aria-hidden="true" class="mb-1 min-w-4 flex-1 self-end border-b-[3px] border-dotted border-ink" />
+                          <span aria-hidden="true" class="h-5 min-w-6 flex-1 border-b-[3px] border-dotted border-ink" />
                           <span class="shrink-0 text-right whitespace-nowrap tabular-nums">{row.value}</span>
                         </p>
                       ))}
                     </div>
                   ))
                 }
-                <p class="flex items-baseline gap-2 bg-ink px-4 pt-3 pb-6 font-mono text-sm font-bold text-paper">
+                <p class="flex items-end gap-2 bg-ink px-4 pt-3 pb-6 font-mono text-sm font-bold text-paper">
                   <span class="min-w-0">{requestTraceResult.label}</span>
-                  <span aria-hidden="true" class="mb-1 min-w-4 flex-1 self-end border-b-[3px] border-dotted border-paper" />
+                  <span aria-hidden="true" class="h-5 min-w-6 flex-1 border-b-[3px] border-dotted border-paper" />
                   <span class="shrink-0 text-right whitespace-nowrap tabular-nums">{requestTraceResult.value}</span>
                 </p>
               </div>
