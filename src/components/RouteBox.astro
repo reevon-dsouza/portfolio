@@ -66,6 +66,7 @@ import { routes, sections } from '../data/resume';
   // This runs in the browser. Astro bundles it into a small separate file,
   // which is why our Content-Security-Policy can forbid inline scripts.
   import type { Route } from '../data/resume';
+  import { findRoute } from '../lib/routes';
 
   const box = document.querySelector<HTMLElement>('[data-router]');
   const form = box?.querySelector<HTMLFormElement>('[data-router-form]');
@@ -75,23 +76,12 @@ import { routes, sections } from '../data/resume';
   const hint = form?.querySelector<HTMLElement>('[data-trace-hint]');
 
   if (box && form && input && values?.length === 2 && bar && hint) {
-    const routes = (JSON.parse(box.dataset.routes ?? '[]') as Route[]).map((r) => ({
-      ...r,
-      regex: new RegExp(r.pattern, 'i'),
-    }));
+    const routes = JSON.parse(box.dataset.routes ?? '[]') as Route[];
     const defaultHint = hint.textContent ?? '';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // JavaScript works, so show the search field.
     form.hidden = false;
-
-    const findRoute = (query: string) => {
-      for (const route of routes) {
-        const match = query.match(route.regex);
-        if (match) return { route, word: match[0] };
-      }
-      return null;
-    };
 
     const missHint = 'No fast path. A real router would ask the LLM now. Try "agents" or "rag".';
     let missTimer: number | undefined;
@@ -110,7 +100,7 @@ import { routes, sections } from '../data/resume';
       resetTrace();
       if (!query) return;
       const start = performance.now();
-      const hit = findRoute(query);
+      const hit = findRoute(query, routes);
       const ms = (performance.now() - start).toFixed(2);
       if (hit) {
         values[0].textContent = `matched "${hit.word}" in ${ms} ms`;
@@ -129,7 +119,7 @@ import { routes, sections } from '../data/resume';
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const hit = findRoute(input.value.trim());
+      const hit = findRoute(input.value.trim(), routes);
       const target = hit && document.getElementById(hit.route.target);
       if (!target) return;
       // Move keyboard focus to the target too, so screen-reader users land there.

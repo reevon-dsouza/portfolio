@@ -73,6 +73,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
 
 <script>
   import { sections as pageSections, type Route } from '../data/resume';
+  import { findRoute } from '../lib/routes';
 
   interface TerminalData {
     name: string;
@@ -99,7 +100,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
 
   if (dialog && openBtn && closeBtn && log && scroller && form && input) {
     const d = JSON.parse(dialog.dataset.terminalData ?? '{}') as TerminalData;
-    const routes = d.routes.map((r) => ({ ...r, regex: new RegExp(r.pattern, 'i') }));
+    const routes = d.routes;
     const html = document.documentElement;
     const past: string[] = []; // command history for the Up/Down keys
     let historyAt = 0;
@@ -210,7 +211,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
       },
       ping: () => {
         const start = performance.now();
-        routes.find((r) => r.regex.test('ping'));
+        findRoute('ping', routes);
         const ms = (performance.now() - start).toFixed(3);
         print(`pong: regex fast path answered in ${ms} ms.`, 'ok');
         print('The LLM router it replaced took about 1.2 s. That is the whole pitch.');
@@ -253,8 +254,8 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
       if (command) return command(args);
 
       // Unknown command: let the regex router suggest where to go, like the real one.
-      const hit = routes.find((r) => r.regex.test(line));
-      if (hit) return print(`command not found: ${name}. Fast path suggests: cd ${hit.target}  (${hit.label})`, 'err');
+      const hit = findRoute(line, routes);
+      if (hit) return print(`command not found: ${name}. Fast path suggests: cd ${hit.route.target}  (${hit.route.label})`, 'err');
       print(`command not found: ${name}. Type "help".`, 'err');
     };
 

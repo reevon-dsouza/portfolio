@@ -12,7 +12,8 @@ import LogPane from '../components/LogPane.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
-import { about, certifications, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, skills, socials, stats } from '../data/resume';
+import { findRoute } from '../lib/routes';
+import { about, certifications, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
 // File size of the downloadable PDF, read at build time so it's always accurate.
@@ -30,6 +31,15 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 // Logs alternate sides across all work groups in page order (odd ones sit on the left at lg).
 const leftLogs = new Set(experience.flatMap((j) => j.groups).filter((_, i) => i % 2 === 1));
 const fills = ['bg-yellow', 'bg-pink', 'bg-green', 'bg-yellow'];
+
+// Fail the build if routing breaks, since the route box, terminal and skill links all depend on it.
+if (
+  findRoute('c++ (agent', routes)?.route.target !== 'vyom-ni' ||
+  findRoute('', routes) !== null ||
+  findRoute('LangGraph', routes)?.route.target !== 'vyom-ni'
+) {
+  throw new Error('findRoute self-check failed: routes in resume.ts no longer resolve as expected.');
+}
 
 const contactCards = [
   { label: 'Email', value: person.email, href: `mailto:${person.email}` },
@@ -245,11 +255,20 @@ const contactCards = [
                     <span class="font-display text-lg font-black uppercase">{group.name}</span>
                   </h3>
                   <ul class="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <li class:list={['border-2 border-ink px-2 py-0.5 font-mono text-xs font-semibold shadow-brut-sm', fills[i % 3]]}>
-                        {item}
-                      </li>
-                    ))}
+                    {group.items.map((item) => {
+                      const hit = findRoute(item, routes);
+                      const chip = ['border-2 border-ink px-2 py-0.5 font-mono text-xs font-semibold shadow-brut-sm', fills[i % 3]];
+                      // A skill that routes to this section stays plain: a link to itself is pointless.
+                      return hit && hit.route.target !== 'skills' ? (
+                        <li>
+                          <a href={`#${hit.route.target}`} title={`Used in ${hit.route.label}`} class:list={[...chip, 'press']}>
+                            {item}
+                          </a>
+                        </li>
+                      ) : (
+                        <li class:list={chip}>{item}</li>
+                      );
+                    })}
                   </ul>
                 </li>
               ))
