@@ -22,7 +22,7 @@ const io = reduced
           io!.unobserve(e.target);
         }
       },
-      { threshold: 0.2 },
+      { rootMargin: '0px 0px -10% 0px' }, // threshold 0: tall blocks can never reach 20% visible
     );
 
 for (const el of items) {
