@@ -10,7 +10,7 @@ const { title, lines } = Astro.props;
 const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
 ---
 
-<figure data-ui class="brut bg-ink font-mono text-xs text-paper">
+<figure data-ui class="brut bg-ink font-mono text-[0.8125rem] text-paper">
   <div class="flex items-center gap-3 border-b-[3px] border-ink bg-paper px-3 py-2 text-ink">
     <span aria-hidden="true" class="flex gap-1.5">
       {dots.map((d) => <span class:list={['h-3.5 w-3.5 border-2 border-ink', d]} />)}
