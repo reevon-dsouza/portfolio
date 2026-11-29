@@ -15,7 +15,7 @@ import resumePreview from '../assets/resume-preview.png';
 import hackrf from '../assets/hackrf.jpg';
 import coast from '../assets/coast.jpg';
 import { findRoute } from '../lib/routes';
-import { about, certifications, coastPhoto, credits, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, skills, socials, stats } from '../data/resume';
+import { about, certifications, coastPhoto, contactPrompt, credits, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
 // File size of the downloadable PDF, read at build time so it's always accurate.
@@ -47,6 +47,9 @@ const contactCards = [
   { label: 'Email', value: person.email, href: `mailto:${person.email}` },
   ...socials.map((s) => ({ label: s.label, value: s.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), href: s.href })),
 ];
+
+const buildDate = new Date().toISOString().slice(0, 10);
+const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
 ---
 
 <Base>
@@ -75,6 +78,10 @@ const contactCards = [
             </p>
             <div class="space-y-4 text-lg leading-relaxed lg:col-span-7">
               {about.map((paragraph) => <p>{paragraph}</p>)}
+              <p class="pt-4">
+                <span class="block font-display text-2xl font-black">{person.name}</span>
+                <span class="label block">{person.role}</span>
+              </p>
             </div>
           </div>
 
@@ -385,9 +392,26 @@ const contactCards = [
 
         <!-- CONTACT -->
         <Section id="contact" accent="blue" index={8} label="Contact" meta={person.location} title="Get in touch">
-          <p class="max-w-[46ch] text-lg leading-relaxed md:text-xl">
-            Email is the fastest way to reach me. I’m also on GitHub and LinkedIn.
-          </p>
+          <form hidden data-contact data-email={person.email} data-subject={contactPrompt.subject} class="max-w-[46ch]">
+            <p id="contact-prompt" class="text-xl leading-snug md:text-2xl">
+              {contactPrompt.lead}<br /><strong class="font-bold">{contactPrompt.ask}</strong>
+            </p>
+            <div class="relative mt-4">
+              <input
+                name="body"
+                type="text"
+                required
+                autocomplete="off"
+                aria-labelledby="contact-prompt"
+                placeholder={contactPrompt.placeholder}
+                class="brut block h-16 w-full min-w-0 bg-white py-0 pr-20 pl-4 font-mono text-base placeholder:text-ink/60"
+              />
+              <button type="submit" aria-label="Send" class="absolute top-2 right-2 grid h-12 w-12 cursor-pointer place-items-center bg-ink font-mono text-xl font-black text-paper">
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <p class="label mt-3">{contactPrompt.terminalHint}</p>
+          </form>
           <ul class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {
               contactCards.map((card) => (
@@ -421,6 +445,7 @@ const contactCards = [
       <p class="label mt-6 max-w-[48ch] leading-relaxed">
         {person.role}, {person.location}. Built with Astro. No cookies, no trackers.
       </p>
+      <p class="label mt-6">Built {buildDate} · {commit}</p>
       <p class="label mt-6 max-w-[64ch] leading-relaxed">
         Photos:{' '}
         {credits.map((c, i) => (
@@ -445,3 +470,17 @@ const contactCards = [
   <!-- Easter egg: the >_ Terminal button and its pop-up window. -->
   <Terminal />
 </Base>
+
+<script>
+  // Without JavaScript the form stays hidden (the CSP blocks form submission) and the contact cards cover it.
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  const input = form?.querySelector('input');
+  if (form && input) {
+    form.hidden = false;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const { email = '', subject = '' } = form.dataset;
+      location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(input.value)}`;
+    });
+  }
+</script>

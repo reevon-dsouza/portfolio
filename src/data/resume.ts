@@ -115,6 +115,15 @@ export const person = {
     'Reevon Dsouza, AI/ML software engineer and 2026 CS (AI & ML) graduate. Builds LLM apps, multi-agent systems, RAG pipelines and REST APIs with Python, TypeScript, LangGraph and FastAPI.',
 };
 
+/** The contact prompt, the one-field mail form and the line about the terminal. */
+export const contactPrompt = {
+  lead: 'Got a problem worth solving?',
+  ask: 'What are you working on?',
+  placeholder: 'Tell me what you’re building',
+  subject: 'From your site',
+  terminalHint: 'Or open the terminal: press ` or tap >_ Terminal.',
+};
+
 export const socials: Link[] = [
   { label: 'GitHub', href: 'https://github.com/reevon-dsouza' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/reevon-dsouza-6993b4200/' },
