@@ -23,6 +23,8 @@ export interface WorkGroup {
   points: string[];
   /** Illustrative log shown beside the work; only facts from `points`. */
   log?: { title: string; lines: string[] };
+  /** A real photograph shown above the log. Its file is wired up in index.astro; credit it in `credits`. */
+  photo?: { alt: string; caption: string };
 }
 
 export interface Job {
@@ -224,6 +226,10 @@ export const experience: Job[] = [
           'Ran experiments across multiple frequency bands, logging conditions, results and anomalies.',
           'Validated modulation and demodulation output against benchmarks with systematic defect tracking.',
         ],
+        photo: {
+          alt: 'A black HackRF One software-defined radio on a white surface, with three gold SMA antenna connectors.',
+          caption: 'HackRF One, the SDR used in the research',
+        },
         log: {
           title: 'sdr-lab · bench',
           lines: [
@@ -309,6 +315,28 @@ export const education: School[] = [
 ];
 
 export const certifications: string[] = ['AWS Educate: Introduction to Cloud 101'];
+
+/** The wide photograph between Education and Résumé. */
+export const coastPhoto = {
+  alt: 'The sun setting over a calm sea, with a small boat on the water beneath an orange sky.',
+  caption: 'Mangalore coast',
+};
+
+/** Who made each photograph on the page. Shown in the footer. */
+export const credits: { title: string; by: string; licence: string; href: string }[] = [
+  {
+    title: 'Hackrf-one-img 0003',
+    by: 'Alexander Neumann',
+    licence: 'public domain',
+    href: 'https://commons.wikimedia.org/wiki/File:Hackrf-one-img_0003.jpg',
+  },
+  {
+    title: 'Mangalore Beach',
+    by: 'Dattatreya N R',
+    licence: 'CC BY-SA 4.0',
+    href: 'https://commons.wikimedia.org/w/index.php?curid=49302422',
+  },
+];
 
 /**
  * The page's sections, in page order. The nav, the route box, the terminal and

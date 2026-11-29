@@ -12,8 +12,10 @@ import LogPane from '../components/LogPane.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
+import hackrf from '../assets/hackrf.jpg';
+import coast from '../assets/coast.jpg';
 import { findRoute } from '../lib/routes';
-import { about, certifications, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, skills, socials, stats } from '../data/resume';
+import { about, certifications, coastPhoto, credits, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
 // File size of the downloadable PDF, read at build time so it's always accurate.
@@ -158,7 +160,21 @@ const contactCards = [
                           )}
                         </div>
                         {group.log && (
-                          <div class="lg:col-span-5">
+                          <div class="space-y-6 lg:col-span-5">
+                            {group.photo && (
+                              <figure>
+                                <Picture
+                                  src={hackrf}
+                                  formats={['avif', 'webp']}
+                                  widths={[400, 600, 900]}
+                                  sizes="(min-width: 1024px) 440px, calc(100vw - 2rem)"
+                                  alt={group.photo.alt}
+                                  loading="lazy"
+                                  class="block h-auto w-full border-[3px] border-ink"
+                                />
+                                <figcaption class="label mt-2">{group.photo.caption}</figcaption>
+                              </figure>
+                            )}
                             <LogPane title={group.log.title} lines={group.log.lines} />
                           </div>
                         )}
@@ -307,6 +323,20 @@ const contactCards = [
           </ul>
         </Section>
 
+        <!-- COAST: the page's one deliberate rest -->
+        <figure class="mt-20 md:mt-28">
+          <Picture
+            src={coast}
+            formats={['avif', 'webp']}
+            widths={[640, 1000, 1600]}
+            sizes="(min-width: 1280px) 1100px, calc(100vw - 2rem)"
+            alt={coastPhoto.alt}
+            loading="lazy"
+            class="block aspect-[3/2] w-full border-[3px] border-ink object-cover object-[50%_85%] md:aspect-[21/9]"
+          />
+          <figcaption class="label mt-2">{coastPhoto.caption}</figcaption>
+        </figure>
+
         <!-- RÉSUMÉ -->
         <Section id="resume" accent="pink" index={7} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
           <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
@@ -390,6 +420,15 @@ const contactCards = [
       </p>
       <p class="label mt-6 max-w-[48ch] leading-relaxed">
         {person.role}, {person.location}. Built with Astro. No cookies, no trackers.
+      </p>
+      <p class="label mt-6 max-w-[64ch] leading-relaxed">
+        Photos:{' '}
+        {credits.map((c, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a href={c.href} {...external} class="underline">{c.title}</a> by {c.by} ({c.licence})
+          </>
+        ))}
       </p>
       <p class="label mt-10 border-t-[3px] border-ink pt-4">© {year} {person.name}</p>
     </footer>
