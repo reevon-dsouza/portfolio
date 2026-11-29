@@ -262,7 +262,7 @@ const contactCards = [
                       // A skill that routes to this section stays plain: a link to itself is pointless.
                       return hit && hit.route.target !== 'skills' ? (
                         <li>
-                          <a href={`#${hit.route.target}`} title={`Used in ${hit.route.label}`} class:list={[chip, 'press', fills[i % 3]]}>
+                          <a href={`#${hit.route.target}`} title={`Used in ${hit.route.label}`} class:list={['inline-block', chip, 'press', fills[i % 3]]}>
                             {item}
                           </a>
                         </li>
