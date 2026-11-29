@@ -43,6 +43,8 @@ export interface Project {
   /** The stages of the pipeline, drawn as connected boxes. */
   pipeline: string[];
   points: string[];
+  /** An example of what the project produces, drawn as a sheet under the pipeline. Sample content only. */
+  output: { title: string; lines: string[]; footer: string };
   /** Optional: add a repo or live-demo URL and a button appears. */
   links?: Link[];
 }
@@ -248,6 +250,11 @@ export const projects: Project[] = [
       'A four-stage pipeline built with LangChain, OpenAI and Tavily that automates web research, report writing and review.',
       'Wrapped in a Streamlit UI.',
     ],
+    output: {
+      title: 'report.md',
+      lines: ['# Retrieval-augmented generation', '## What retrieval solves', '## Where it still fails'],
+      footer: '4 agents · Search → Reader → Writer → Critic',
+    },
   },
   {
     id: 'pdf-chatbot',
@@ -260,6 +267,15 @@ export const projects: Project[] = [
       'Cross-Encoder re-ranking to sharpen which context reaches the model.',
       'Runs fully offline on Gemma 2B via Ollama, so private documents stay local.',
     ],
+    output: {
+      title: 'chat',
+      lines: [
+        'you: what does clause 4 say?',
+        'ChromaDB retrieval · cross-encoder re-ranked',
+        'Clause 4 covers termination: either side may end it with written notice.',
+      ],
+      footer: 'Gemma 2B via Ollama · offline',
+    },
   },
 ];
 

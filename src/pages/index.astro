@@ -201,7 +201,7 @@ const contactCards = [
                       <p class="label mb-3">Pipeline</p>
                       <ol class="flex flex-wrap items-center gap-y-3 lg:flex-col lg:items-stretch lg:gap-y-0" aria-label="Pipeline stages">
                         {project.pipeline.map((stage, j) => (
-                          <li class="flex items-center lg:flex-col lg:items-stretch">
+                          <li data-reveal class="flex items-center lg:flex-col lg:items-stretch">
                             <span class:list={['label border-[3px] border-ink px-3 py-1.5 shadow-brut-sm', j === project.pipeline.length - 1 ? 'bg-ink text-paper' : fills[j % fills.length]]}>
                               {stage}
                             </span>
@@ -214,6 +214,18 @@ const contactCards = [
                           </li>
                         ))}
                       </ol>
+                      <p aria-hidden="true" class="py-1.5 font-mono text-lg font-black lg:text-center">↓</p>
+                      <figure data-ui class="brut -rotate-1 bg-white">
+                        <figcaption class="border-b-[3px] border-ink px-3 py-1.5 font-mono text-[0.8125rem] font-bold break-words">
+                          Example output · {project.output.title}
+                        </figcaption>
+                        <div class="space-y-1 px-3 py-3 font-mono text-[0.8125rem] leading-relaxed break-words">
+                          {project.output.lines.map((line) => (
+                            <p>{line}</p>
+                          ))}
+                        </div>
+                        <p class="border-t-[3px] border-ink px-3 py-1.5 font-mono text-[0.8125rem] break-words text-ink/70">{project.output.footer}</p>
+                      </figure>
                     </div>
                   </div>
                 </div>
