@@ -426,7 +426,7 @@ const contactCards = [
         {credits.map((c, i) => (
           <>
             {i > 0 && ' · '}
-            <a href={c.href} {...external} class="underline">{c.title}</a> by {c.by} ({c.licence})
+            <a href={c.href} {...external} class="underline">{c.title}</a> by {c.by} ({c.licenceHref ? <a href={c.licenceHref} {...external} class="underline">{c.licence}</a> : c.licence}{c.note && `, ${c.note}`})
           </>
         ))}
       </p>

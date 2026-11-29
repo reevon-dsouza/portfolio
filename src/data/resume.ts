@@ -323,7 +323,7 @@ export const coastPhoto = {
 };
 
 /** Who made each photograph on the page. Shown in the footer. */
-export const credits: { title: string; by: string; licence: string; href: string }[] = [
+export const credits: { title: string; by: string; licence: string; licenceHref?: string; note?: string; href: string }[] = [
   {
     title: 'Hackrf-one-img 0003',
     by: 'Alexander Neumann',
@@ -334,6 +334,8 @@ export const credits: { title: string; by: string; licence: string; href: string
     title: 'Mangalore Beach',
     by: 'Dattatreya N R',
     licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    note: 'cropped',
     href: 'https://commons.wikimedia.org/w/index.php?curid=49302422',
   },
 ];
