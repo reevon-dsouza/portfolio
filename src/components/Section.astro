@@ -28,11 +28,12 @@ const number = String(index).padStart(2, '0');
 ---
 
 <section id={id} aria-labelledby={`${id}-title`} class="pt-24 md:pt-36">
-  <div class="flex items-center justify-between gap-4 border-b-[3px] border-ink pb-3">
+  <div data-reveal class="flex items-center justify-between gap-4 border-b-[3px] border-ink pb-3">
     <p class:list={['label -rotate-1 border-[3px] border-ink px-2 py-0.5 shadow-brut-sm', chip[accent]]}>{number} / {label}</p>
     {meta && <p class="label text-right">{meta}</p>}
   </div>
   <h2
+    data-reveal
     id={`${id}-title`}
     class="mt-6 font-display text-[clamp(2.4rem,9vw,6.5rem)] leading-[0.9] font-black tracking-tight uppercase md:mt-8"
   >
