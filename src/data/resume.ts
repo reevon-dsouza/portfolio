@@ -21,6 +21,8 @@ export interface WorkGroup {
   badge?: string;
   stack?: string[];
   points: string[];
+  /** Illustrative log shown beside the work; only facts from `points`. */
+  log?: { title: string; lines: string[] };
 }
 
 export interface Job {
@@ -168,6 +170,17 @@ export const experience: Job[] = [
           'Shipped FastAPI REST and Server-Sent Events endpoints with token-level streaming for chat, appointment booking, ticketing and lead capture.',
           'Cut hallucinations with stricter grounding and heuristic fallbacks, backed by 43 pytest cases, and Dockerized the service.',
         ],
+        log: {
+          title: 'property-assistant · /chat',
+          lines: [
+            'POST /chat "can I book a site visit?"',
+            'guardrail nodes: ok',
+            'regex fast path: "site visit" < 1 ms',
+            'router: site_visit_agent',
+            'SSE: token by token',
+            'tests: 43 pytest cases pass',
+          ],
+        },
       },
       {
         title: 'AEO/SEO analytics platform',
@@ -180,6 +193,17 @@ export const experience: Job[] = [
           'Built a GitHub App integration with 5 MCP tools, so the agent and MCP clients can read and search a project’s website code.',
           'Migrated the product’s LLM calls to the Anthropic SDK.',
         ],
+        log: {
+          title: 'aeo-platform · cron',
+          lines: [
+            'cron: weekly index-coverage check',
+            'source: Google Search Console API',
+            'scorecard: AI Visibility',
+            'claude agent: report saved',
+            'mcp: 5 tools ready',
+            'tests: 159 new tests passing',
+          ],
+        },
       },
     ],
   },
@@ -198,6 +222,16 @@ export const experience: Job[] = [
           'Ran experiments across multiple frequency bands, logging conditions, results and anomalies.',
           'Validated modulation and demodulation output against benchmarks with systematic defect tracking.',
         ],
+        log: {
+          title: 'sdr-lab · bench',
+          lines: [
+            'hackrf: capture RF signal data',
+            'preprocess: integrity verified',
+            'run: multiple frequency bands',
+            'log: conditions, results, anomalies',
+            'modulation / demodulation vs benchmarks',
+          ],
+        },
       },
     ],
   },

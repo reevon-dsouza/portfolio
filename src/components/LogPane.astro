@@ -1,0 +1,23 @@
+---
+/** A small terminal window showing an illustrative request log. Text comes from resume.ts. */
+interface Props {
+  title: string;
+  lines: string[];
+}
+const { title, lines } = Astro.props;
+
+// Decorative window buttons, same as the Terminal's title bar.
+const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
+---
+
+<figure data-ui class="brut bg-ink font-mono text-xs text-paper">
+  <div class="flex items-center gap-3 border-b-[3px] border-ink bg-paper px-3 py-2 text-ink">
+    <span aria-hidden="true" class="flex gap-1.5">
+      {dots.map((d) => <span class:list={['h-3.5 w-3.5 border-2 border-ink', d]} />)}
+    </span>
+    <figcaption class="label min-w-0 grow truncate">{title}</figcaption>
+  </div>
+  <div class="space-y-1 p-3 leading-relaxed break-words">
+    {lines.map((line) => <p data-reveal>{line}</p>)}
+  </div>
+</figure>

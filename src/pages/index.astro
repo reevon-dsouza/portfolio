@@ -8,6 +8,7 @@ import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import Terminal from '../components/Terminal.astro';
 import Graph from '../components/Graph.astro';
+import LogPane from '../components/LogPane.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
@@ -26,6 +27,8 @@ const cell = 'border-r-[3px] border-b-[3px] border-ink';
 const table = 'border-t-[3px] border-l-[3px] border-ink shadow-brut';
 const pad2 = (n: number) => String(n).padStart(2, '0');
 // Accent fills cycle through lists so neighbouring cells differ (all take black text).
+// Logs alternate sides across all work groups in page order (odd ones sit on the left at lg).
+const leftLogs = new Set(experience.flatMap((j) => j.groups).filter((_, i) => i % 2 === 1));
 const fills = ['bg-yellow', 'bg-pink', 'bg-green', 'bg-yellow'];
 
 const contactCards = [
@@ -112,12 +115,12 @@ const contactCards = [
         <Section id="experience" accent="pink" index={3} label="Experience" meta={`${experience.length} roles`} title="Work so far">
           {
             experience.map((job) => (
-              <article id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
-                <div class="md:col-span-3">
+              <article id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8 lg:grid-cols-1">
+                <div class="md:col-span-3 lg:col-span-1 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
                   <p class="label inline-block border-2 border-ink bg-pink px-2 py-0.5">{job.period}</p>
-                  <p class="label mt-2">{job.location}</p>
+                  <p class="label mt-2 lg:mt-0">{job.location}</p>
                 </div>
-                <div class="md:col-span-9">
+                <div class="md:col-span-9 lg:col-span-1">
                   <h3 class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">{job.role}</h3>
                   <p class="mt-1 text-lg font-semibold">{job.org}</p>
 
@@ -129,18 +132,27 @@ const contactCards = [
                           {group.badge && <span class="label bg-blue px-2 py-0.5 text-xs text-white">{group.badge}</span>}
                         </h4>
                       )}
-                      <ul class="square-list mt-4 max-w-[70ch] space-y-3 leading-relaxed">
-                        {group.points.map((point) => (
-                          <li>{point}</li>
-                        ))}
-                      </ul>
-                      {group.stack && (
-                        <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
-                          {group.stack.map((tech) => (
-                            <li class={tag}>{tech}</li>
-                          ))}
-                        </ul>
-                      )}
+                      <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                        <div class:list={['lg:col-span-7', leftLogs.has(group) && 'lg:order-last']}>
+                          <ul class="square-list max-w-[70ch] space-y-3 leading-relaxed">
+                            {group.points.map((point) => (
+                              <li>{point}</li>
+                            ))}
+                          </ul>
+                          {group.stack && (
+                            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
+                              {group.stack.map((tech) => (
+                                <li class={tag}>{tech}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                        {group.log && (
+                          <div class="lg:col-span-5">
+                            <LogPane title={group.log.title} lines={group.log.lines} />
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
