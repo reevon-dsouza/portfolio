@@ -12,11 +12,8 @@ import LogPane from '../components/LogPane.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
-import hackrf from '../assets/hackrf.jpg';
-import coast from '../assets/coast.jpg';
-import sjec from '../assets/sjec.jpg';
 import { findRoute } from '../lib/routes';
-import { about, certifications, coastPhoto, contactPrompt, credits, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, sjecPhoto, skills, socials, stats } from '../data/resume';
+import { about, certifications, contactPrompt, education, experience, person, projects, routes, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
 // File size of the downloadable PDF, read at build time so it's always accurate.
@@ -60,23 +57,17 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
     <Hero />
   </div>
 
-  <!-- Phones and tablets: the graph as a sticky strip under the nav. -->
-  <Graph compact />
+  <!-- Phones and tablets: the section map as a sticky strip under the nav. -->
+  <Graph />
 
-  <!-- From lg up the page splits: the routing graph stays put on the left while the sections scroll. -->
   <div class="mx-auto max-w-6xl px-4 md:px-8">
-    <div class="lg:grid lg:grid-cols-12">
-      <aside class="hidden border-r-[3px] border-ink bg-paper py-6 pr-6 lg:sticky lg:top-16 lg:col-span-4 lg:block lg:h-[calc(100svh-4rem)]">
-        <Graph />
-      </aside>
-
-      <main id="main" tabindex="-1" class="outline-none lg:col-span-8 lg:pl-12">
+      <main id="main" tabindex="-1" class="outline-none">
         <!-- ABOUT -->
         <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
           <p data-reveal class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
             {person.aboutStatement}
           </p>
-          <div data-reveal class="mt-8 space-y-4 text-lg leading-relaxed">
+          <div data-reveal class="mt-8 max-w-[70ch] space-y-4 text-lg leading-relaxed">
             {about.map((paragraph) => <p>{paragraph}</p>)}
             <p class="pt-4">
               <span class="block font-display text-2xl font-black">{person.name}</span>
@@ -99,38 +90,8 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
           </ul>
         </Section>
 
-        <!-- TRACE -->
-        <Section id="trace" accent="pink" index={2} label="Trace" meta="Vyom-ni · property assistant" title="A request, traced">
-          <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-            <p data-reveal class="text-lg leading-relaxed lg:col-span-5">{requestTraceIntro}</p>
-            <div data-reveal class="slip-shadow w-full max-w-[460px] lg:col-span-7">
-              <div class="slip bg-white">
-                {
-                  requestTrace.map((group) => (
-                    <div class="border-b-[3px] border-ink px-4 py-3 last:border-b-0">
-                      <p class="label mb-1 inline-block bg-yellow px-1.5">{group.group}</p>
-                      {group.rows.map((row) => (
-                        <p class="flex items-end gap-2 py-1 font-mono text-sm font-semibold">
-                          <span class="min-w-0">{row.step}</span>
-                          <span aria-hidden="true" class="h-5 min-w-6 flex-1 border-b-[3px] border-dotted border-ink" />
-                          <span class="shrink-0 text-right whitespace-nowrap tabular-nums">{row.value}</span>
-                        </p>
-                      ))}
-                    </div>
-                  ))
-                }
-                <p class="flex items-end gap-2 bg-ink px-4 pt-3 pb-6 font-mono text-sm font-bold text-paper">
-                  <span class="min-w-0">{requestTraceResult.label}</span>
-                  <span aria-hidden="true" class="h-5 min-w-6 flex-1 border-b-[3px] border-dotted border-paper" />
-                  <span class="shrink-0 text-right whitespace-nowrap tabular-nums">{requestTraceResult.value}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </Section>
-
         <!-- EXPERIENCE -->
-        <Section id="experience" accent="pink" index={3} label="Experience" meta={`${experience.length} roles`} title="Work so far">
+        <Section id="experience" accent="pink" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
           {
             experience.map((job) => (
               <article data-reveal id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8 lg:grid-cols-1">
@@ -151,7 +112,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
                         </h4>
                       )}
                       <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-                        <div class:list={['lg:col-span-7', leftLogs.has(group) && 'lg:order-last']}>
+                        <div class:list={[group.log ? 'lg:col-span-7' : 'lg:col-span-12', leftLogs.has(group) && 'lg:order-last']}>
                           <ul class="square-list max-w-[70ch] space-y-3 leading-relaxed">
                             {group.points.map((point) => (
                               <li>{point}</li>
@@ -166,21 +127,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
                           )}
                         </div>
                         {group.log && (
-                          <div class="space-y-6 lg:col-span-5">
-                            {group.photo && (
-                              <figure>
-                                <Picture
-                                  src={hackrf}
-                                  formats={['avif', 'webp']}
-                                  widths={[400, 600, 900]}
-                                  sizes="(min-width: 1024px) 440px, calc(100vw - 2rem)"
-                                  alt={group.photo.alt}
-                                  loading="lazy"
-                                  class="block h-auto w-full border-[3px] border-ink"
-                                />
-                                <figcaption class="label mt-2">{group.photo.caption}</figcaption>
-                              </figure>
-                            )}
+                          <div class="lg:col-span-5">
                             <LogPane title={group.log.title} lines={group.log.lines} />
                           </div>
                         )}
@@ -194,7 +141,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
         </Section>
 
         <!-- PROJECTS -->
-        <Section id="projects" accent="blue" index={4} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
+        <Section id="projects" accent="blue" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
           {
             projects.map((project, i) => (
               <article data-reveal id={project.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
@@ -267,7 +214,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
         </Section>
 
         <!-- SKILLS -->
-        <Section id="skills" accent="green" index={5} label="Skills" meta={`${skills.length} stacks`} title="The stack">
+        <Section id="skills" accent="green" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
           <ul data-reveal class:list={['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', table]}>
             {
               skills.map((group, i) => (
@@ -303,7 +250,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
         <Section
           id="education"
           accent="yellow"
-          index={6}
+          index={5}
           label="Education"
           meta={`${education.length} schools · ${certifications.length} cert`}
           title="Education"
@@ -323,40 +270,14 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
               ))
             }
           </ul>
-          <figure data-reveal class="mt-10">
-            <Picture
-              src={sjec}
-              formats={['avif', 'webp']}
-              widths={[640, 1000, 1600]}
-              sizes="(min-width: 1280px) 726px, calc(100vw - 2rem)"
-              alt={sjecPhoto.alt}
-              loading="lazy"
-              class="block h-auto w-full border-[3px] border-ink"
-            />
-            <figcaption class="label mt-2">{sjecPhoto.caption}</figcaption>
-          </figure>
           <h3 data-reveal class="label mt-12">Certifications</h3>
           <ul data-reveal class="mt-4 flex flex-wrap gap-3">
             {certifications.map((cert) => <li class="label -rotate-1 border-[3px] border-ink bg-pink px-3 py-1.5 shadow-brut-sm">{cert}</li>)}
           </ul>
         </Section>
 
-        <!-- COAST: the page's one deliberate rest -->
-        <figure data-reveal class="mt-20 md:mt-28">
-          <Picture
-            src={coast}
-            formats={['avif', 'webp']}
-            widths={[640, 1000, 1600]}
-            sizes="(min-width: 1280px) 1100px, calc(100vw - 2rem)"
-            alt={coastPhoto.alt}
-            loading="lazy"
-            class="block aspect-[3/2] w-full border-[3px] border-ink object-cover object-[50%_85%] md:aspect-[21/9]"
-          />
-          <figcaption class="label mt-2">{coastPhoto.caption}</figcaption>
-        </figure>
-
         <!-- RÉSUMÉ -->
-        <Section id="resume" accent="pink" index={7} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
+        <Section id="resume" accent="pink" index={6} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
           <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             <!-- The preview: page one of the PDF, framed like a sheet on a desk. Click to open the PDF. -->
             <a
@@ -403,7 +324,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
         </Section>
 
         <!-- CONTACT -->
-        <Section id="contact" accent="blue" index={8} label="Contact" meta={person.location} title="Get in touch">
+        <Section id="contact" accent="blue" index={7} label="Contact" meta={person.location} title="Get in touch">
           <form hidden data-reveal data-contact data-email={person.email} data-subject={contactPrompt.subject} class="max-w-[46ch]">
             <p id="contact-prompt" class="text-xl leading-snug md:text-2xl">
               {contactPrompt.lead}<br /><strong class="font-bold">{contactPrompt.ask}</strong>
@@ -445,7 +366,6 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
           </ul>
         </Section>
       </main>
-    </div>
 
     <footer class="mt-28 border-t-[3px] border-ink pt-10 pb-24 md:mt-40">
       <p
@@ -458,15 +378,6 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
         {person.role}, {person.location}. Built with Astro. No cookies, no trackers.
       </p>
       <p class="label mt-6">Built {buildDate} · {commit}</p>
-      <p class="label mt-6 max-w-[64ch] leading-relaxed">
-        Photos:{' '}
-        {credits.map((c, i) => (
-          <>
-            {i > 0 && ' · '}
-            <a href={c.href} {...external} class="underline">{c.title}</a> by {c.by} ({c.licenceHref ? <a href={c.licenceHref} {...external} class="underline">{c.licence}</a> : c.licence}{c.note && `, ${c.note}`})
-          </>
-        ))}
-      </p>
       <p class="label mt-10 border-t-[3px] border-ink pt-4">© {year} {person.name}</p>
     </footer>
   </div>

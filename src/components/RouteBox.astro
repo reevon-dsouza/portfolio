@@ -121,7 +121,6 @@ const accents = Object.fromEntries(
         values[1].textContent = hit.route.label;
         lit = (accents[hit.route.target] ?? '').split(' ').filter(Boolean);
         targetRow.classList.add(...lit);
-        window.dispatchEvent(new CustomEvent('route:trace', { detail: { target: hit.route.target } }));
         return;
       }
       values[0].textContent = 'no fast path';

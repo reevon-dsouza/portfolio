@@ -23,8 +23,6 @@ export interface WorkGroup {
   points: string[];
   /** Illustrative log shown beside the work; only facts from `points`. */
   log?: { title: string; lines: string[] };
-  /** A real photograph shown above the log. Its file is wired up in index.astro; credit it in `credits`. */
-  photo?: { alt: string; caption: string };
 }
 
 export interface Job {
@@ -101,7 +99,7 @@ export const person = {
    * The big hero headline. `highlight` is shown on a yellow block.
    * Keep the whole thing short: it should fit on two lines on a laptop.
    */
-  headline: { before: 'I build agents that', highlight: 'route', after: '.' },
+  headline: { before: 'I build software that', highlight: 'ships', after: '.' },
   /** The small facts in the bordered strip under the hero text. */
   heroFacts: [
     { value: '2026', label: 'CS (AI & ML) grad' },
@@ -142,28 +140,6 @@ export const stats: Stat[] = [
   { value: '11K', unit: '+', label: 'Lines shipped on an SEO product in one month' },
   { value: '43', label: 'pytest cases guarding a client chatbot' },
 ];
-
-/** The itinerary slip in the "Trace" section: one request through the Vyom-ni chatbot. */
-export const requestTrace: { group: string; rows: { step: string; value: string }[] }[] = [
-  { group: 'Entry', rows: [{ step: 'Guardrail nodes', value: 'before any agent' }] },
-  {
-    group: 'Routing',
-    rows: [
-      { step: 'Regex fast path', value: '< 1 ms' },
-      { step: 'Gemini router (no match only)', value: '~1.2 s' },
-    ],
-  },
-  { group: 'Agents', rows: [{ step: 'property · site-visit · support · HR', value: 'one per intent' }] },
-  { group: 'Reply', rows: [{ step: 'FastAPI SSE stream', value: 'token by token' }] },
-];
-
-export const requestTraceResult: { label: string; value: string } = {
-  label: 'Common queries routed',
-  value: '< 1 ms, was about 1.2 s',
-};
-
-export const requestTraceIntro =
-  'A regex sits in front of the LLM, so common questions never wait on a model call; only the odd ones do.';
 
 export const experience: Job[] = [
   {
@@ -235,20 +211,6 @@ export const experience: Job[] = [
           'Ran experiments across multiple frequency bands, logging conditions, results and anomalies.',
           'Validated modulation and demodulation output against benchmarks with systematic defect tracking.',
         ],
-        photo: {
-          alt: 'A black HackRF One software-defined radio on a white surface, with three gold SMA antenna connectors.',
-          caption: 'A HackRF One, the kind of SDR used in the research',
-        },
-        log: {
-          title: 'Sample log · sdr-lab · bench',
-          lines: [
-            'hackrf: capture RF signal data',
-            'preprocess: integrity verified',
-            'run: multiple frequency bands',
-            'log: conditions, results, anomalies',
-            'modulation / demodulation vs benchmarks',
-          ],
-        },
       },
     ],
   },
@@ -325,49 +287,12 @@ export const education: School[] = [
 
 export const certifications: string[] = ['AWS Educate: Introduction to Cloud 101'];
 
-/** The wide photograph between Education and Résumé. */
-export const coastPhoto = {
-  alt: 'The sun setting over a calm sea, with a small boat on the water beneath an orange sky.',
-  caption: 'Mangalore coast',
-};
-
-export const sjecPhoto = {
-  alt: 'The administrative block of St Joseph Engineering College: a low tiled-roof building with its name above the entrance, a statue of St Joseph on a lawn in front, and palms and trees around it.',
-  caption: 'St Joseph Engineering College, Vamanjoor',
-};
-
-/** Who made each photograph on the page. Shown in the footer. */
-export const credits: { title: string; by: string; licence: string; licenceHref?: string; note?: string; href: string }[] = [
-  {
-    title: 'Hackrf-one-img 0003',
-    by: 'Alexander Neumann',
-    licence: 'public domain',
-    href: 'https://commons.wikimedia.org/wiki/File:Hackrf-one-img_0003.jpg',
-  },
-  {
-    title: 'Mangalore Beach',
-    by: 'Dattatreya N R',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
-    note: 'cropped',
-    href: 'https://commons.wikimedia.org/w/index.php?curid=49302422',
-  },
-  {
-    title: 'ST. JOSEPH ENGINEERING COLLEGE MANGALURU',
-    by: 'BHARATHESHA ALASANDEMAJALU',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
-    href: 'https://commons.wikimedia.org/wiki/File:ST._JOSEPH_ENGINEERING_COLLEGE_MANGALURU.jpg',
-  },
-];
-
 /**
  * The page's sections, in page order. The nav, the route box, the terminal and
  * the routing graph all read this list. `accent` is the section's colour.
  */
 export const sections: { id: string; label: string; accent: 'yellow' | 'pink' | 'green' | 'blue' }[] = [
   { id: 'about', label: 'About', accent: 'yellow' },
-  { id: 'trace', label: 'Trace', accent: 'pink' },
   { id: 'experience', label: 'Experience', accent: 'pink' },
   { id: 'projects', label: 'Projects', accent: 'blue' },
   { id: 'skills', label: 'Skills', accent: 'green' },

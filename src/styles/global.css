@@ -91,27 +91,6 @@
   }
 }
 
-/*
-  The itinerary slip: ink border on top and sides, zigzag bottom edge like torn paper.
-  clip-path also clips box-shadow, so the hard shadow lives on a wrapper (.slip-shadow)
-  as a drop-shadow filter, which follows the zigzag.
-*/
-@utility slip {
-  border: 3px solid var(--color-ink);
-  border-bottom: 0;
-  clip-path: polygon(
-    0 0, 100% 0, 100% calc(100% - 12px),
-    95% 100%, 90% calc(100% - 12px), 85% 100%, 80% calc(100% - 12px), 75% 100%, 70% calc(100% - 12px),
-    65% 100%, 60% calc(100% - 12px), 55% 100%, 50% calc(100% - 12px), 45% 100%, 40% calc(100% - 12px),
-    35% 100%, 30% calc(100% - 12px), 25% 100%, 20% calc(100% - 12px), 15% 100%, 10% calc(100% - 12px),
-    5% 100%, 0 calc(100% - 12px)
-  );
-}
-
-@utility slip-shadow {
-  filter: drop-shadow(6px 6px 0 var(--color-ink));
-}
-
 /* Small uppercase label used for section numbers, dates and metadata. */
 @utility label {
   font-family: var(--font-mono);
@@ -166,46 +145,6 @@
 
 .chaos h1 {
   rotate: 1deg;
-}
-
-/*
-  The routing graph (Graph.astro). Section nodes are tinted at rest and filled
-  when their section is on screen. A traced route draws its edge in blue.
-*/
-[data-graph] [data-node]:not([data-node='router']) rect {
-  fill-opacity: 0.25;
-  transition: fill-opacity 200ms ease-out;
-}
-
-[data-graph] [data-node].is-active rect {
-  fill-opacity: 1;
-}
-
-[data-graph] [data-node][data-accent='blue'].is-active text {
-  fill: #fff;
-}
-
-[data-edge] {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  /* Longer than the longest edge, so the trace can draw it from the router out. */
-  stroke-dasharray: 600;
-}
-
-[data-edge].is-trace {
-  stroke: var(--color-blue);
-  stroke-width: 5;
-  animation: trace 900ms ease-out forwards;
-}
-
-@keyframes trace {
-  from {
-    stroke-dashoffset: 600;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 /* The phone strip scrolls sideways without showing a scrollbar. */
@@ -283,12 +222,6 @@ html.js [data-reveal].is-in {
     translate: none;
     transition: none;
   }
-}
-
-/* SVG links: outline paints unreliably in Firefox and Safari, so the node's rect also turns blue. */
-[data-graph] a:focus-visible rect {
-  stroke: var(--color-blue);
-  stroke-width: 6;
 }
 
 /* People who ask their OS for less motion get no movement or smooth scrolling. */
