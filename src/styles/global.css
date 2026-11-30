@@ -209,8 +209,11 @@
 }
 
 /* The phone strip scrolls sideways without showing a scrollbar. */
-.graph-strip {
+.graph-strip [data-strip] {
   scrollbar-width: none;
+}
+.graph-strip [data-strip]::-webkit-scrollbar {
+  display: none;
 }
 
 /* Easter egg: the route box shakes when a guardrail blocks a command. */
