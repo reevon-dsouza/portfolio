@@ -14,8 +14,9 @@ import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
 import hackrf from '../assets/hackrf.jpg';
 import coast from '../assets/coast.jpg';
+import sjec from '../assets/sjec.jpg';
 import { findRoute } from '../lib/routes';
-import { about, certifications, coastPhoto, contactPrompt, credits, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, skills, socials, stats } from '../data/resume';
+import { about, certifications, coastPhoto, contactPrompt, credits, education, experience, person, projects, requestTrace, requestTraceIntro, requestTraceResult, routes, sjecPhoto, skills, socials, stats } from '../data/resume';
 
 const year = new Date().getFullYear();
 // File size of the downloadable PDF, read at build time so it's always accurate.
@@ -25,7 +26,7 @@ const resumeKb = Math.round(statSync(`public${person.resume.file}`).size / 1024)
 const external = { rel: 'noopener noreferrer' };
 
 // Shared class strings, so every tag and table cell looks the same.
-const tag = 'border-2 border-ink bg-white px-2 py-0.5 font-mono text-xs font-semibold';
+const tag = 'border-2 border-ink bg-white px-2 py-0.5 font-mono text-[0.8125rem] font-semibold';
 const cell = 'border-r-[3px] border-b-[3px] border-ink';
 const table = 'border-t-[3px] border-l-[3px] border-ink shadow-brut';
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -72,20 +73,18 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
       <main id="main" tabindex="-1" class="outline-none lg:col-span-8 lg:pl-12">
         <!-- ABOUT -->
         <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
-          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <p data-reveal class="font-display text-2xl leading-tight font-black uppercase md:text-4xl lg:col-span-5">
-              {person.aboutStatement}
+          <p data-reveal class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
+            {person.aboutStatement}
+          </p>
+          <div data-reveal class="mt-8 space-y-4 text-lg leading-relaxed">
+            {about.map((paragraph) => <p>{paragraph}</p>)}
+            <p class="pt-4">
+              <span class="block font-display text-2xl font-black">{person.name}</span>
+              <span class="label block">{person.role}</span>
             </p>
-            <div data-reveal class="space-y-4 text-lg leading-relaxed lg:col-span-7">
-              {about.map((paragraph) => <p>{paragraph}</p>)}
-              <p class="pt-4">
-                <span class="block font-display text-2xl font-black">{person.name}</span>
-                <span class="label block">{person.role}</span>
-              </p>
-            </div>
           </div>
 
-          <ul data-reveal class:list={['mt-14 grid grid-cols-2 lg:grid-cols-4', table]}>
+          <ul data-reveal class:list={['mt-14 grid grid-cols-2', table]}>
             {
               stats.map((stat, i) => (
                 <li class:list={[cell, fills[i % fills.length], 'p-4 md:p-6']}>
@@ -93,7 +92,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
                     {stat.value}
                     {stat.unit}
                   </span>
-                  <span class="label mt-3 block text-xs leading-snug normal-case md:text-[0.8125rem]">{stat.label}</span>
+                  <span class="label mt-3 block text-[0.8125rem] leading-snug normal-case">{stat.label}</span>
                 </li>
               ))
             }
@@ -148,7 +147,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
                       {group.title && (
                         <h4 class="flex flex-wrap items-center gap-3 font-display text-lg font-extrabold uppercase md:text-xl">
                           {group.title}
-                          {group.badge && <span class="label bg-blue px-2 py-0.5 text-xs text-white">{group.badge}</span>}
+                          {group.badge && <span class="label bg-blue px-2 py-0.5 text-[0.8125rem] text-white">{group.badge}</span>}
                         </h4>
                       )}
                       <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
@@ -280,7 +279,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
                   <ul class="mt-4 flex flex-wrap gap-2">
                     {group.items.map((item) => {
                       const hit = findRoute(item, routes);
-                      const chip = 'px-2 py-0.5 font-mono text-xs font-semibold';
+                      const chip = 'px-2 py-0.5 font-mono text-[0.8125rem] font-semibold';
                       const plain = 'border-2 border-ink shadow-brut-sm';
                       // A skill that routes to this section stays plain: a link to itself is pointless.
                       return hit && hit.route.target !== 'skills' ? (
@@ -324,6 +323,18 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
               ))
             }
           </ul>
+          <figure data-reveal class="mt-10">
+            <Picture
+              src={sjec}
+              formats={['avif', 'webp']}
+              widths={[640, 1000, 1600]}
+              sizes="(min-width: 1280px) 726px, calc(100vw - 2rem)"
+              alt={sjecPhoto.alt}
+              loading="lazy"
+              class="block h-auto w-full border-[3px] border-ink"
+            />
+            <figcaption class="label mt-2">{sjecPhoto.caption}</figcaption>
+          </figure>
           <h3 data-reveal class="label mt-12">Certifications</h3>
           <ul data-reveal class="mt-4 flex flex-wrap gap-3">
             {certifications.map((cert) => <li class="label -rotate-1 border-[3px] border-ink bg-pink px-3 py-1.5 shadow-brut-sm">{cert}</li>)}
@@ -372,7 +383,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
             </a>
 
             <div data-reveal class="lg:col-span-5">
-              <p class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
+              <p class="font-display text-2xl leading-tight font-black uppercase">
                 Same story, formatted for applications.
               </p>
               <p class="mt-4 text-lg leading-relaxed">

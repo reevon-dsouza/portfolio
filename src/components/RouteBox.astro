@@ -6,10 +6,19 @@
  * It's also the site's navigation. Without JavaScript the search field stays
  * hidden and the plain list of section links still works.
  */
-import { routes, sections } from '../data/resume';
+import { experience, projects, routes, sections } from '../data/resume';
+
+// Each route target's section accent, as full class names so Tailwind keeps them.
+// Targets are section ids or article ids (a project or a job) inside a section.
+const fills = { yellow: 'bg-yellow', pink: 'bg-pink', green: 'bg-green', blue: 'bg-blue text-white' } as const;
+const sectionOf = (id: string) =>
+  experience.some((j) => j.id === id) ? 'experience' : projects.some((p) => p.id === id) ? 'projects' : id;
+const accents = Object.fromEntries(
+  routes.map((r) => [r.target, fills[sections.find((s) => s.id === sectionOf(r.target))?.accent ?? 'yellow']]),
+);
 ---
 
-<div class="brut relative bg-paper p-5 md:p-6" data-router data-routes={JSON.stringify(routes)}>
+<div class="brut relative bg-paper p-5 md:p-6" data-router data-routes={JSON.stringify(routes)} data-accents={JSON.stringify(accents)}>
   <form hidden class="mb-6" data-router-form>
     <p class="label mb-2">Hybrid router · regex first</p>
     <label for="route-q" class="block font-display text-xl leading-tight font-black uppercase md:text-2xl">
@@ -35,7 +44,7 @@ import { routes, sections } from '../data/resume';
         <li class="flex justify-between gap-3 py-1">
           <span>regex fast path</span><span class="min-w-0 text-right break-words" data-trace-value>waiting</span>
         </li>
-        <li class="flex justify-between gap-3 py-1">
+        <li class="-mx-2 flex justify-between gap-3 px-2 py-1" data-trace-target>
           <span>target</span><span class="min-w-0 text-right break-words" data-trace-value>—</span>
         </li>
       </ol>
@@ -74,9 +83,11 @@ import { routes, sections } from '../data/resume';
   const values = form?.querySelectorAll<HTMLElement>('[data-trace-value]');
   const bar = form?.querySelector<HTMLElement>('[data-trace-bar]');
   const hint = form?.querySelector<HTMLElement>('[data-trace-hint]');
+  const targetRow = form?.querySelector<HTMLElement>('[data-trace-target]');
 
-  if (box && form && input && values?.length === 2 && bar && hint) {
+  if (box && form && input && values?.length === 2 && bar && hint && targetRow) {
     const routes = JSON.parse(box.dataset.routes ?? '[]') as Route[];
+    const accents = JSON.parse(box.dataset.accents ?? '{}') as Record<string, string>;
     const defaultHint = hint.textContent ?? '';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -85,9 +96,12 @@ import { routes, sections } from '../data/resume';
 
     const missHint = 'No fast path. A real router would ask the LLM now. Try "agents" or "rag".';
     let missTimer: number | undefined;
+    let lit: string[] = []; // accent classes currently on the target row
 
     const resetTrace = () => {
       clearTimeout(missTimer);
+      targetRow.classList.remove(...lit);
+      lit = [];
       bar.style.transition = 'none';
       bar.style.transform = 'scaleX(0)';
       values[0].textContent = 'waiting';
@@ -105,6 +119,8 @@ import { routes, sections } from '../data/resume';
       if (hit) {
         values[0].textContent = `matched "${hit.word}" in ${ms} ms`;
         values[1].textContent = hit.route.label;
+        lit = (accents[hit.route.target] ?? '').split(' ').filter(Boolean);
+        targetRow.classList.add(...lit);
         window.dispatchEvent(new CustomEvent('route:trace', { detail: { target: hit.route.target } }));
         return;
       }

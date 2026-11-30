@@ -331,6 +331,11 @@ export const coastPhoto = {
   caption: 'Mangalore coast',
 };
 
+export const sjecPhoto = {
+  alt: 'The administrative block of St Joseph Engineering College: a low tiled-roof building with its name above the entrance, a statue of St Joseph on a lawn in front, and palms and trees around it.',
+  caption: 'St Joseph Engineering College, Vamanjoor',
+};
+
 /** Who made each photograph on the page. Shown in the footer. */
 export const credits: { title: string; by: string; licence: string; licenceHref?: string; note?: string; href: string }[] = [
   {
@@ -346,6 +351,13 @@ export const credits: { title: string; by: string; licence: string; licenceHref?
     licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
     note: 'cropped',
     href: 'https://commons.wikimedia.org/w/index.php?curid=49302422',
+  },
+  {
+    title: 'ST. JOSEPH ENGINEERING COLLEGE MANGALURU',
+    by: 'BHARATHESHA ALASANDEMAJALU',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    href: 'https://commons.wikimedia.org/wiki/File:ST._JOSEPH_ENGINEERING_COLLEGE_MANGALURU.jpg',
   },
 ];
 

@@ -35,8 +35,9 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
 
 {
   compact ? (
-    <nav aria-label="Section map" data-graph class="graph-strip sticky top-14 z-30 h-12 snap-x snap-mandatory scroll-px-4 overflow-x-auto border-b-[3px] border-ink bg-paper md:top-16 lg:hidden">
-      <ol class="flex h-full w-max items-center gap-2 px-4">
+    <nav aria-label="Section map" data-graph class="graph-strip sticky top-14 z-30 h-12 border-b-[3px] border-ink bg-paper md:top-16 px-4 lg:hidden">
+      <div data-strip class="relative h-full snap-x snap-mandatory overflow-x-auto">
+      <ol class="flex h-full w-max items-center gap-2">
         <li aria-hidden="true" data-node="router" class="label bg-ink px-2 py-1 text-paper">router</li>
         {sections.map((s) => (
           <li class="snap-start">
@@ -46,6 +47,7 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
           </li>
         ))}
       </ol>
+      </div>
     </nav>
   ) : (
     <nav aria-label="Section map" class="h-full">
@@ -89,7 +91,10 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
         if (on) link?.setAttribute('aria-current', 'location');
         else link?.removeAttribute('aria-current');
         // The phone strip scrolls sideways so the active node stays in view.
-        if (on && graph instanceof HTMLElement && node instanceof HTMLElement) graph.scrollLeft = node.offsetLeft - 16;
+        if (on) {
+          const strip = node.closest<HTMLElement>('[data-strip]');
+          if (strip && node instanceof HTMLElement) strip.scrollLeft = node.offsetLeft;
+        }
       });
     });
 
