@@ -145,7 +145,7 @@ export const stats: Stat[] = [
 
 /** The itinerary slip in the "Trace" section: one request through the Vyom-ni chatbot. */
 export const requestTrace: { group: string; rows: { step: string; value: string }[] }[] = [
-  { group: 'Entry', rows: [{ step: 'Guardrail nodes', value: 'scope + injection check' }] },
+  { group: 'Entry', rows: [{ step: 'Guardrail nodes', value: 'before any agent' }] },
   {
     group: 'Routing',
     rows: [
@@ -159,7 +159,7 @@ export const requestTrace: { group: string; rows: { step: string; value: string 
 
 export const requestTraceResult: { label: string; value: string } = {
   label: 'Common queries routed',
-  value: '< 1 ms, was 1.2 s',
+  value: '< 1 ms, was about 1.2 s',
 };
 
 export const requestTraceIntro =
@@ -184,7 +184,7 @@ export const experience: Job[] = [
           'Cut hallucinations with stricter grounding and heuristic fallbacks, backed by 43 pytest cases, and Dockerized the service.',
         ],
         log: {
-          title: 'property-assistant · /chat',
+          title: 'Sample log · property-assistant · /chat',
           lines: [
             'POST /chat "can I book a site visit?"',
             'guardrail nodes: ok',
@@ -207,7 +207,7 @@ export const experience: Job[] = [
           'Migrated the product’s LLM calls to the Anthropic SDK.',
         ],
         log: {
-          title: 'aeo-platform · cron',
+          title: 'Sample log · aeo-platform · cron',
           lines: [
             'cron: weekly index-coverage check',
             'source: Google Search Console API',
@@ -237,10 +237,10 @@ export const experience: Job[] = [
         ],
         photo: {
           alt: 'A black HackRF One software-defined radio on a white surface, with three gold SMA antenna connectors.',
-          caption: 'HackRF One, the SDR used in the research',
+          caption: 'A HackRF One, the kind of SDR used in the research',
         },
         log: {
-          title: 'sdr-lab · bench',
+          title: 'Sample log · sdr-lab · bench',
           lines: [
             'hackrf: capture RF signal data',
             'preprocess: integrity verified',

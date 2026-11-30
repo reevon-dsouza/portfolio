@@ -54,8 +54,8 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
       <svg data-graph viewBox="0 0 320 480" class="h-full w-full">
         <g aria-hidden="true">
           <g data-node="router">
-            <rect x="132" y="10" width="56" height="56" class="fill-ink" />
-            <text x="160" y="42" text-anchor="middle" class="fill-paper font-mono text-[11px] font-bold">router</text>
+            <rect x="124" y="10" width="72" height="56" class="fill-ink" />
+            <text x="160" y="42" text-anchor="middle" class="fill-paper font-mono text-[15px] font-bold">router</text>
           </g>
           <rect x="24" y="80" width="272" height="6" class="fill-ink" />
           {sections.map((s, i) => (
@@ -66,7 +66,7 @@ const centreY = (i: number) => top + i * step + nodeH / 2;
           <a href={`#${s.id}`}>
             <g data-node={s.id} data-accent={s.accent}>
               <rect x={nodeX} y={top + i * step} width="208" height={nodeH} class:list={['stroke-ink', fill[s.accent]]} stroke-width="3" />
-              <text x={nodeX + 12} y={centreY(i) + 4} class="fill-ink font-mono text-[12px] font-bold tracking-wider uppercase">
+              <text x={nodeX + 12} y={centreY(i) + 4} class="fill-ink font-mono text-[15px] font-bold tracking-wider uppercase">
                 {s.label}
               </text>
             </g>

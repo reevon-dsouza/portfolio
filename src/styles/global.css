@@ -276,6 +276,21 @@ html.js [data-reveal].is-in {
   }
 }
 
+/* Printing shows every block, revealed or not. */
+@media print {
+  html.js [data-reveal] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+/* SVG links: outline paints unreliably in Firefox and Safari, so the node's rect also turns blue. */
+[data-graph] a:focus-visible rect {
+  stroke: var(--color-blue);
+  stroke-width: 6;
+}
+
 /* People who ask their OS for less motion get no movement or smooth scrolling. */
 @media (prefers-reduced-motion: reduce) {
   html {
