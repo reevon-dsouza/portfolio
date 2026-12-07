@@ -1,0 +1,141 @@
+---
+/**
+ * Pixel art at the end of the page: a black cat you can pet.
+ * Its eyes follow the pointer and it blinks. While the pointer is on it, it closes its
+ * eyes and blushes; every stroke sends up a heart and adds to the counter.
+ *
+ * The sprite is a grid of letters, one letter per pixel; the SVG scales with the page.
+ * Decorative, so it is hidden from screen readers. Without JavaScript it just sits there.
+ */
+import { pixelArt } from '../data/resume';
+
+// K ink, P pink, Y yellow. The two 3 × 3 yellow squares are the eyes.
+const cat = [
+  '....KK...........KK....',
+  '....KKK.........KKK....',
+  '....KPKK.......KKPK....',
+  '....KKKKKKKKKKKKKKK....',
+  '....KKKKKKKKKKKKKKK....',
+  '....KKYYYKKKKKYYYKK....',
+  '....KKYYYKKKKKYYYKK....',
+  '.K..KKYYYKKKKKYYYKK..K.',
+  '..KKKKKKKKKPKKKKKKKKK..',
+  '.K..KKKKKKKKKKKKKKK..K.',
+  '.....KKKKKKKKKKKKK.....',
+  '.....KKKKKKKKKKKKK..KK.',
+  '....KKKKKKKKKKKKKKK..KK',
+  '....KKKKKKKKKKKKKKK...K',
+  '....KKKKKKKKKKKKKKK..KK',
+  '....KKKKKKKKKKKKKKKKKK.',
+  '....KKKKK.KKKKK.KKKK...',
+];
+const heart = ['.P.P.', 'PPPPP', 'PPPPP', '.PPP.', '..P..'];
+
+// Tailwind needs the class names written out in full.
+const fills: Record<string, string> = { K: 'fill-ink', P: 'fill-pink', Y: 'fill-yellow' };
+
+// The drawing is 40 × 26 pixels: the cat stands on the ground line, with room above for hearts.
+const width = 40;
+const height = 26;
+const x0 = 8;
+const y0 = 8;
+
+// The left column of each eye, measured from the sprite's top-left corner; both start on row 5.
+const eyes = [6, 14];
+const eyeTop = 5;
+
+const pixels = (rows: string[], dx: number, dy: number) =>
+  rows.flatMap((row, y) => [...row].flatMap((c, x) => (fills[c] ? [{ x: dx + x, y: dy + y, fill: fills[c] }] : [])));
+---
+
+<div data-pixel-art aria-hidden="true">
+  <svg viewBox={`0 0 ${width} ${height}`} shape-rendering="crispEdges" class="block h-auto w-full max-w-md overflow-visible">
+    <defs>
+      <g id="pixel-heart">{pixels(heart, 0, 0).map((p) => <rect x={p.x} y={p.y} width="1" height="1" class={p.fill} />)}</g>
+    </defs>
+    <g data-cat data-x={x0} data-y={y0}>
+      {/* A still, invisible box over the whole cat, so the gaps between its legs are pettable too. */}
+      <rect x={x0} y={y0} width={cat[0].length} height={cat.length} fill="transparent" />
+      {pixels(cat, x0, y0).map((p) => <rect x={p.x} y={p.y} width="1" height="1" class={p.fill} />)}
+      {/* Pupils: one pixel wide, two tall. The script moves them toward the pointer. */}
+      {eyes.map((eye) => <rect data-pupil data-x={x0 + eye + 1} data-y={y0 + eyeTop} x={x0 + eye + 1} y={y0 + eyeTop} width="1" height="2" class="fill-ink" />)}
+      {eyes.map((eye) => <rect class="cat-eyelid fill-ink" x={x0 + eye} y={y0 + eyeTop} width="3" height="3" />)}
+      {/* Being petted: eyes shut into two little arcs, and a blush on each cheek. */}
+      <g class="cat-happy">
+        {
+          eyes.map((eye) => (
+            <>
+              <rect x={x0 + eye} y={y0 + eyeTop} width="3" height="3" class="fill-ink" />
+              <rect x={x0 + eye} y={y0 + eyeTop + 1} width="1" height="1" class="fill-yellow" />
+              <rect x={x0 + eye + 1} y={y0 + eyeTop} width="1" height="1" class="fill-yellow" />
+              <rect x={x0 + eye + 2} y={y0 + eyeTop + 1} width="1" height="1" class="fill-yellow" />
+            </>
+          ))
+        }
+        <rect x={x0 + 5} y={y0 + 8} width="1" height="1" class="fill-pink" />
+        <rect x={x0 + 17} y={y0 + 8} width="1" height="1" class="fill-pink" />
+      </g>
+    </g>
+    <rect x="0" y={height - 1} width={width} height="1" class="fill-ink" />
+  </svg>
+  <p hidden class="label mt-4">{pixelArt.pets}: <span data-pets>0</span> · {pixelArt.hint}</p>
+</div>
+
+<script>
+  const art = document.querySelector<HTMLElement>('[data-pixel-art]');
+  const svg = art?.querySelector<SVGSVGElement>('svg');
+  const cat = svg?.querySelector<SVGGElement>('[data-cat]');
+  const counter = art?.querySelector<HTMLElement>('[data-pets]');
+
+  if (art && svg && cat && counter) {
+    // JavaScript works, so show the counter and the hint.
+    art.querySelector<HTMLElement>('p[hidden]')!.hidden = false;
+
+    // Eyes: each pupil steps one pixel left or right, and up or down, toward the pointer.
+    const pupils = svg.querySelectorAll<SVGRectElement>('[data-pupil]');
+    window.addEventListener('pointermove', (event) => {
+      const box = svg.getBoundingClientRect();
+      const unit = box.width / svg.viewBox.baseVal.width;
+      pupils.forEach((pupil) => {
+        const homeX = Number(pupil.dataset.x);
+        const homeY = Number(pupil.dataset.y);
+        const dx = event.clientX - (box.left + (homeX + 0.5) * unit);
+        const dy = event.clientY - (box.top + (homeY + 1) * unit);
+        pupil.setAttribute('x', String(homeX + (Math.abs(dx) < unit * 2 ? 0 : Math.sign(dx))));
+        pupil.setAttribute('y', String(homeY + (dy > 0 ? 1 : 0)));
+      });
+    });
+
+    // Petting: one pet on arrival, then one for every 60 screen pixels stroked across the cat.
+    const catX = Number(cat.dataset.x);
+    const catY = Number(cat.dataset.y);
+    let pets = 0;
+    let stroked = 0;
+    let last: { x: number; y: number } | null = null;
+
+    const pet = () => {
+      counter.textContent = String(++pets);
+      // A heart rises from somewhere above the cat's head, then removes itself.
+      const heart = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      heart.setAttribute('href', '#pixel-heart');
+      heart.setAttribute('x', String(catX + 2 + Math.floor(Math.random() * 15)));
+      heart.setAttribute('y', String(catY - 6 + Math.floor(Math.random() * 3)));
+      heart.classList.add('cat-heart');
+      svg.append(heart);
+      setTimeout(() => heart.remove(), 1300);
+    };
+
+    cat.addEventListener('pointerenter', (event) => {
+      last = { x: event.clientX, y: event.clientY };
+      pet();
+    });
+    cat.addEventListener('pointermove', (event) => {
+      if (last) stroked += Math.hypot(event.clientX - last.x, event.clientY - last.y);
+      last = { x: event.clientX, y: event.clientY };
+      if (stroked > 60) {
+        stroked = 0;
+        pet();
+      }
+    });
+  }
+</script>

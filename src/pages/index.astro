@@ -9,6 +9,7 @@ import Section from '../components/Section.astro';
 import Terminal from '../components/Terminal.astro';
 import Graph from '../components/Graph.astro';
 import LogPane from '../components/LogPane.astro';
+import PixelArt from '../components/PixelArt.astro';
 import { Picture } from 'astro:assets';
 import { statSync } from 'node:fs';
 import resumePreview from '../assets/resume-preview.png';
@@ -379,6 +380,7 @@ const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
       </p>
       <p class="label mt-6">Built {buildDate} · {commit}</p>
       <p class="label mt-10 border-t-[3px] border-ink pt-4">© {year} {person.name}</p>
+      <div class="mt-12"><PixelArt /></div>
     </footer>
   </div>
 

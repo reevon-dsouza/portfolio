@@ -224,6 +224,48 @@ html.js [data-reveal].is-in {
   }
 }
 
+/*
+  Pixel cat (PixelArt.astro). It blinks on its own; under the pointer it shuts its eyes and blushes.
+  Each pet sends up a heart. Distances are in the drawing's own pixels (1px = one art pixel).
+*/
+.cat-eyelid {
+  transform-box: fill-box;
+  transform-origin: top;
+  scale: 1 0;
+  animation: cat-blink 5s infinite;
+}
+
+@keyframes cat-blink {
+  94%,
+  98% {
+    scale: 1 1;
+  }
+  92%,
+  100% {
+    scale: 1 0;
+  }
+}
+
+.cat-happy {
+  opacity: 0;
+}
+
+[data-cat]:hover .cat-happy {
+  opacity: 1;
+}
+
+.cat-heart {
+  pointer-events: none;
+  animation: cat-heart 1.2s ease-out forwards;
+}
+
+@keyframes cat-heart {
+  to {
+    translate: 0 -5px;
+    opacity: 0;
+  }
+}
+
 /* People who ask their OS for less motion get no movement or smooth scrolling. */
 @media (prefers-reduced-motion: reduce) {
   html {

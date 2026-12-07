@@ -122,6 +122,12 @@ export const contactPrompt = {
   terminalHint: 'Or open the terminal: press ` or tap >_ Terminal.',
 };
 
+/** The pixel cat at the end of the page: the counter's label and the hint beside it. */
+export const pixelArt = {
+  pets: 'Pets',
+  hint: 'Hover or tap the cat to pet it.',
+};
+
 export const socials: Link[] = [
   { label: 'GitHub', href: 'https://github.com/reevon-dsouza' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/reevon-dsouza-6993b4200/' },
