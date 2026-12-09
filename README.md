@@ -87,7 +87,7 @@ PDF into `public/` by hand: your real PDFs contain your phone number.
 When your resume changes, run this from the `portfolio` folder (needs MiKTeX, which you have):
 
 ```bash
-npm run resume -- ../resume.tex
+npm run resume -- ../latest/reevon_dsouza.tex
 ```
 
 Then update `resume.updated` in `src/data/resume.ts` (e.g. `'Dec 2026'`), commit and push.

@@ -1,7 +1,7 @@
 /**
  * Builds the website copy of your resume from your LaTeX source.
  *
- *   npm run resume -- ../resume.tex
+ *   npm run resume -- ../latest/reevon_dsouza.tex
  *
  * 1. Copies the .tex and removes the phone-number line (and the "|" after it),
  *    so your phone number is never published.

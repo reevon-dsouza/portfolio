@@ -92,7 +92,7 @@ export const person = {
   email: 'reevon2004@gmail.com',
   /**
    * The downloadable resume (no phone number). Rebuild it and its preview image
-   * from your LaTeX with:  npm run resume -- ../resume.tex
+   * from your LaTeX with:  npm run resume -- ../latest/reevon_dsouza.tex
    */
   resume: { file: '/Reevon-Dsouza-Resume.pdf', updated: 'Nov 2026' },
   /**
