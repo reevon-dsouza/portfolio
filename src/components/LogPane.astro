@@ -15,7 +15,7 @@ const dots = ['bg-pink', 'bg-yellow', 'bg-green'];
     <span aria-hidden="true" class="flex gap-1.5">
       {dots.map((d) => <span class:list={['h-3.5 w-3.5 border-2 border-ink', d]} />)}
     </span>
-    <figcaption class="label min-w-0 grow truncate">{title}</figcaption>
+    <figcaption class="label min-w-0 grow break-words">{title}</figcaption>
   </div>
   <div class="space-y-1 p-3 leading-relaxed break-words">
     {lines.map((line) => <p data-reveal>{line}</p>)}
