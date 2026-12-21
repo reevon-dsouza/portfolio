@@ -117,7 +117,7 @@ export const person = {
 export const contactPrompt = {
   lead: 'Got a problem worth solving?',
   ask: 'What are you working on?',
-  placeholder: 'Tell me what you’re building',
+  placeholder: 'Tell me about it',
   subject: 'From your site',
   terminalHint: 'Or open the terminal: press ` or tap >_ Terminal.',
 };
