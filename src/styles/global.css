@@ -1,184 +1,162 @@
 @import 'tailwindcss';
 
 /*
-  Design tokens. Tailwind turns each of these into classes, e.g.
-  --color-pink → bg-pink, --shadow-brut → shadow-brut, --font-mono → font-mono.
-
-  Contrast rules (WCAG AA), checked for every pair:
-  - ink on paper: 16.8:1
-  - ink on yellow 13.1:1, ink on green 8.2:1, ink on pink 7.0:1
-  - WHITE on blue 5.1:1  (ink on blue is only 3.7:1, so never put black text on blue)
-  - Accents are only ever used as background fills, never as text colour on paper
-    (yellow, pink and green all fail as text on paper).
+  Design tokens. Tailwind turns each of these into classes, e.g. --color-muted → text-muted.
+  light-dark(a, b) picks a on light pages and b on dark ones, so no component needs a dark variant.
 */
 @theme {
-  --color-paper: #f6f1e7;
-  --color-ink: #111111;
-  --color-yellow: #ffd23f;
+  --color-paper: light-dark(#f2f7fc, #0b1322);
+  --color-card: light-dark(#ffffff, #121d31);
+  --color-soft: light-dark(#e6eff8, #1b2942);
+  --color-line: light-dark(#d2e0ee, #2a3b58);
+  --color-ink: light-dark(#0b1729, #f3f8fd);
+  --color-muted: light-dark(#4d5e76, #a6b6cd);
+  --color-accent: light-dark(#165fc0, #7fc3ff);
+
+  /* The winter scene. */
+  --color-sky: light-dark(#dcebf9, #0a1730);
+  --color-aurora-1: light-dark(#ffffff, rgb(45 212 191 / 0.2));
+  --color-aurora-2: light-dark(#cfe3f7, rgb(99 102 241 / 0.24));
+  --color-snow: light-dark(#8db7e0, #f1f7ff);
+  --color-cap: light-dark(#ffffff, #eef5fd);
+  /* Snow on cards: tinted on light pages, where white would vanish against the card. */
+  --color-drift: light-dark(#cfe3f6, #eef5fd);
+  --color-drift-edge: light-dark(#b4d0ea, #8fabd0);
+  --color-hill-far: light-dark(#d3e3f2, #14233f);
+  --color-hill-mid: light-dark(#e3eef8, #1a2c4d);
+  --color-hill: light-dark(#ffffff, #22375c);
+  --color-pine-far: light-dark(#a3bfd6, #1d3353);
+  --color-pine: light-dark(#5f8a9c, #0d1a30);
+
+  /* Only the pixel cat uses these. */
+  --color-cat: light-dark(#111111, #4a4a54);
   --color-pink: #ff6b9a;
-  --color-green: #2ec27e;
-  --color-blue: #3a5bff;
+  --color-yellow: #ffd23f;
+  --color-red: #e5484d;
 
-  --font-display: var(--font-archivo);
-  --font-sans: var(--font-archivo);
-  --font-mono: var(--font-jetbrains);
-
-  /* Hard shadows: offset, zero blur. */
-  --shadow-brut-sm: 3px 3px 0 0 var(--color-ink);
-  --shadow-brut: 6px 6px 0 0 var(--color-ink);
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-inter);
 }
 
 @layer base {
+  /* Follows the system setting until the visitor uses the switch, which sets data-theme. */
   html {
+    color-scheme: light dark;
     background: var(--color-paper);
     color: var(--color-ink);
     scroll-behavior: smooth;
-    /* Jump targets land below the sticky top bar (and, below lg, the graph strip) instead of under it. */
-    scroll-padding-top: 8rem;
+  }
 
-    @media (width >= 64rem) {
-      scroll-padding-top: 5rem;
-    }
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
   }
 
   body {
+    position: relative;
     font-family: var(--font-sans);
-    /* The visible grid: graph paper made from two hard-edged line patterns. */
-    background-image:
-      linear-gradient(to right, rgb(17 17 17 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(17 17 17 / 0.07) 1px, transparent 1px);
-    background-size: 32px 32px;
   }
 
-  /* One clearly visible focus style for every link, button and input. */
   :focus-visible {
-    outline: 4px solid var(--color-blue);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--color-yellow);
-    color: var(--color-ink);
-  }
-}
-
-/* Thick-bordered box with a hard shadow. */
-@utility brut {
-  border: 3px solid var(--color-ink);
-  box-shadow: var(--shadow-brut);
-}
-
-/*
-  The "press in" effect for buttons and clickable cards: on hover/focus the element
-  moves toward its shadow while the shadow shrinks, like a physical key.
-*/
-@utility press {
-  border: 3px solid var(--color-ink);
-  box-shadow: var(--shadow-brut);
-  transition:
-    transform 120ms ease-out,
-    box-shadow 120ms ease-out;
-
-  &:hover,
-  &:focus-visible {
-    transform: translate(3px, 3px);
-    box-shadow: var(--shadow-brut-sm);
-  }
-
-  &:active {
-    transform: translate(6px, 6px);
-    box-shadow: none;
-  }
-}
-
-/* Small uppercase label used for section numbers, dates and metadata. */
-@utility label {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Square ink bullet for lists. */
-@utility square-list {
-  & > li {
-    position: relative;
-    padding-left: 1.5rem;
-  }
-
-  & > li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.6em;
-    width: 0.5rem;
-    height: 0.5rem;
     background: var(--color-ink);
+    color: var(--color-paper);
   }
 }
 
-/*
-  Easter egg: "chaos mode" (type "chaos" in the route box, or the Konami code).
-  Everything boxy gets knocked a little crooked. Uses the separate `rotate`
-  property so it doesn't fight the buttons' press-in `transform`.
-*/
-.chaos body {
-  background-size: 16px 16px;
+/* The winter sky: a pale morning on light pages, northern lights on dark ones. Snow.astro draws the flakes. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50rem 26rem at 85% -8%, var(--color-aurora-1), transparent 70%),
+    radial-gradient(46rem 24rem at 12% -4%, var(--color-aurora-2), transparent 70%),
+    linear-gradient(var(--color-sky), var(--color-paper) 75%);
 }
 
-.chaos :is(.brut, .press, h1, h2, h3, li) {
-  transition: rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.sky canvas {
+  color: var(--color-snow);
+  /* Fainter behind the text column, which on phones is the whole width. */
+  mask-image: linear-gradient(to right, #000, rgb(0 0 0 / 0.4) calc(50% - 20rem) calc(50% + 20rem), #000);
 }
 
-.chaos :is(.brut, .press, h2, h3, li):nth-child(3n + 1) {
-  rotate: -2.5deg;
+/* The theme switch shows a sun on dark pages and a moon on light ones. */
+.icon-sun {
+  stroke: light-dark(transparent, currentColor);
 }
 
-.chaos :is(.brut, .press, h2, h3, li):nth-child(3n + 2) {
-  rotate: 1.75deg;
+.icon-moon {
+  stroke: light-dark(currentColor, transparent);
 }
 
-.chaos :is(.brut, .press, h2, h3, li):nth-child(3n) {
-  rotate: -1deg;
+/* First screen: the intro and icon bar rise into place on load, one after another. */
+@utility rise {
+  animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.chaos h1 {
-  rotate: 1deg;
-}
-
-/* The phone strip scrolls sideways without showing a scrollbar. */
-.graph-strip [data-strip] {
-  scrollbar-width: none;
-}
-.graph-strip [data-strip]::-webkit-scrollbar {
-  display: none;
-}
-
-/* Easter egg: the route box shakes when a guardrail blocks a command. */
-@keyframes shake {
-  0%,
-  100% {
-    translate: 0;
-  }
-  20%,
-  60% {
-    translate: -10px 0;
-  }
-  40%,
-  80% {
-    translate: 10px 0;
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
   }
 }
 
-.shake {
-  animation: shake 400ms ease-in-out;
+/* Skill logos: each row slides by exactly one copy of itself, then loops. The edges fade out. */
+.logo-strip {
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+}
+
+.logo-row {
+  animation: logo-slide 40s linear infinite;
+}
+
+.logo-row:nth-child(even) {
+  animation-direction: reverse;
+}
+
+.logo-strip:hover .logo-row {
+  animation-play-state: paused;
+}
+
+@keyframes logo-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Details open and close smoothly. Browsers without ::details-content just open them at once. */
+details {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 350ms ease,
+    opacity 350ms ease,
+    content-visibility 350ms allow-discrete;
+}
+
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
 }
 
 /* Entrance: blocks fade and rise once. Only hidden when reveal.ts has set `js`, so no-JS shows everything. */
 html.js [data-reveal] {
   opacity: 0;
-  translate: 0 24px;
+  translate: 0 12px;
   transition:
     opacity 500ms ease-out,
     translate 500ms ease-out;
@@ -188,31 +166,6 @@ html.js [data-reveal] {
 html.js [data-reveal].is-in {
   opacity: 1;
   translate: 0;
-}
-
-/* Headline highlight: the yellow block wipes in from the left (transform only, CSS only). */
-@utility wipe {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -10;
-    background-color: var(--color-yellow);
-    transform-origin: left;
-    animation: wipe 600ms ease-out 200ms both;
-  }
-}
-
-@keyframes wipe {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 
 /* Printing shows every block, revealed or not. */
@@ -270,6 +223,11 @@ html.js [data-reveal].is-in {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* The * rule below doesn't reach this pseudo-element. */
+  details::details-content {
+    transition: none;
   }
 
   *,
