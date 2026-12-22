@@ -1,45 +1,16 @@
 ---
-/**
- * One section of the page: a numbered label, a thick rule, a huge heading,
- * then whatever you put inside <Section>…</Section>.
- */
+/** One section of the page: a heading, then whatever you put inside <Section>…</Section>. */
 interface Props {
   id: string;
-  /** Shown as "01 / About". */
-  index: number;
-  label: string;
-  /** Small text on the right of the label row, e.g. "2 roles". */
-  meta?: string;
   title: string;
-  accent: 'yellow' | 'pink' | 'green' | 'blue';
 }
 
-const { id, index, label, meta, title, accent } = Astro.props;
-
-// Tailwind needs complete class names written out, so we map instead of building strings.
-// Blue always gets white text: black on blue fails contrast.
-const chip = {
-  yellow: 'bg-yellow text-ink',
-  pink: 'bg-pink text-ink',
-  green: 'bg-green text-ink',
-  blue: 'bg-blue text-white',
-} as const;
-const number = String(index).padStart(2, '0');
+const { id, title } = Astro.props;
 ---
 
-<section id={id} aria-labelledby={`${id}-title`} class="pt-24 md:pt-36">
-  <div data-reveal class="flex items-center justify-between gap-4 border-b-[3px] border-ink pb-3">
-    <p class:list={['label -rotate-1 border-[3px] border-ink px-2 py-0.5 shadow-brut-sm', chip[accent]]}>{number} / {label}</p>
-    {meta && <p class="label text-right">{meta}</p>}
-  </div>
-  <h2
-    data-reveal
-    id={`${id}-title`}
-    class="mt-6 font-display text-[clamp(2.4rem,9vw,5.5rem)] leading-[0.9] font-black tracking-tight uppercase md:mt-8"
-  >
-    {title}
-  </h2>
-  <div class="mt-10 md:mt-16">
+<section id={id} aria-labelledby={`${id}-title`} class="scroll-mt-12 pt-20 md:pt-24">
+  <h2 data-reveal id={`${id}-title`} class="font-display text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>
+  <div class="mt-6 md:mt-8">
     <slot />
   </div>
 </section>

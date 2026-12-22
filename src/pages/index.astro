@@ -1,411 +1,163 @@
 ---
 /**
- * The home page. It only arranges sections; every word comes from src/data/resume.ts.
+ * The home page. It only arranges sections; every word about you comes from src/data/resume.ts.
  */
 import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import Section from '../components/Section.astro';
-import Terminal from '../components/Terminal.astro';
-import Graph from '../components/Graph.astro';
-import LogPane from '../components/LogPane.astro';
+import Dock from '../components/Dock.astro';
+import LogoStrip from '../components/LogoStrip.astro';
 import PixelArt from '../components/PixelArt.astro';
-import { Picture } from 'astro:assets';
-import { statSync } from 'node:fs';
-import resumePreview from '../assets/resume-preview.png';
-import { findRoute } from '../lib/routes';
-import { about, certifications, contactPrompt, education, experience, person, projects, routes, skills, socials, stats } from '../data/resume';
+import Row from '../components/Row.astro';
+import ScrollProgress from '../components/ScrollProgress.astro';
+import Section from '../components/Section.astro';
+import Tags from '../components/Tags.astro';
+import { about, certifications, contactLead, education, experience, person, projects, skills } from '../data/resume';
 
 const year = new Date().getFullYear();
-// File size of the downloadable PDF, read at build time so it's always accurate.
-const resumeKb = Math.round(statSync(`public${person.resume.file}`).size / 1024);
-
-// Every link that leaves the site gets these attributes (security + privacy).
-const external = { rel: 'noopener noreferrer' };
-
-// Shared class strings, so every tag and table cell looks the same.
-const tag = 'border-2 border-ink bg-white px-2 py-0.5 font-mono text-[0.8125rem] font-semibold';
-const cell = 'border-r-[3px] border-b-[3px] border-ink';
-const table = 'border-t-[3px] border-l-[3px] border-ink shadow-brut';
-const pad2 = (n: number) => String(n).padStart(2, '0');
-// Accent fills cycle through lists so neighbouring cells differ (all take black text).
-// Logs alternate sides across all work groups in page order (odd ones sit on the left at lg).
-const leftLogs = new Set(experience.flatMap((j) => j.groups).filter((_, i) => i % 2 === 1));
-const fills = ['bg-yellow', 'bg-pink', 'bg-green', 'bg-yellow'];
-
-// Fail the build if routing breaks, since the route box, terminal and skill links all depend on it.
-if (
-  findRoute('c++ (agent', routes)?.route.target !== 'vyom-ni' ||
-  findRoute('', routes) !== null ||
-  findRoute('LangGraph', routes)?.route.target !== 'vyom-ni'
-) {
-  throw new Error('findRoute self-check failed: routes in resume.ts no longer resolve as expected.');
-}
-
-const contactCards = [
-  { label: 'Email', value: person.email, href: `mailto:${person.email}` },
-  ...socials.map((s) => ({ label: s.label, value: s.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), href: s.href })),
-];
-
-const buildDate = new Date().toISOString().slice(0, 10);
-const commit = (process.env.COMMIT_REF ?? 'local').slice(0, 7);
+const summary = 'cursor-pointer list-none rounded-lg [&::-webkit-details-marker]:hidden';
+const points = 'list-disc space-y-2 pl-4 text-[0.9375rem] leading-relaxed text-muted marker:text-muted';
 ---
 
 <Base>
-  <Nav />
+  <ScrollProgress />
+  <div id="top" class="mx-auto max-w-2xl px-6 pt-16 pb-32 md:pt-24">
+    <main id="main" tabindex="-1" class="outline-none">
+      <header>
+        <div class="flex items-start justify-between gap-6">
+          <h1 class="rise font-display text-5xl leading-none font-bold tracking-tighter sm:text-7xl">
+            Hi, I’m <br />{person.firstName}
+          </h1>
+          <!-- Your picture: replace public/avatar.svg, or point src at a photo in public/. -->
+          <img
+            src="/avatar.svg"
+            alt=""
+            width="112"
+            height="112"
+            class="size-20 shrink-0 rounded-full object-cover sm:size-28"
+          />
+        </div>
+        <p class="rise mt-5 max-w-[46ch] [animation-delay:200ms] text-lg leading-relaxed md:text-xl md:leading-relaxed">
+          {person.role}. {person.pitch}
+        </p>
+      </header>
 
-  <div id="top" class="mx-auto max-w-6xl px-4 md:px-8">
-    <Hero />
-  </div>
+      <Section id="about" title="About">
+        <div data-reveal class="space-y-4 leading-relaxed text-muted">
+          {about.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </Section>
 
-  <!-- Phones and tablets: the section map as a sticky strip under the nav. -->
-  <Graph />
-
-  <div class="mx-auto max-w-6xl px-4 md:px-8">
-      <main id="main" tabindex="-1" class="outline-none">
-        <!-- ABOUT -->
-        <Section id="about" accent="yellow" index={1} label="About" meta={`Based in ${person.location}`} title="From model to API">
-          <p data-reveal class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">
-            {person.aboutStatement}
-          </p>
-          <div data-reveal class="mt-8 max-w-[70ch] space-y-4 text-lg leading-relaxed">
-            {about.map((paragraph) => <p>{paragraph}</p>)}
-            <p class="pt-4">
-              <span class="block font-display text-2xl font-black">{person.name}</span>
-              <span class="label block">{person.role}</span>
-            </p>
-          </div>
-
-          <ul data-reveal class:list={['mt-14 grid grid-cols-2', table]}>
-            {
-              stats.map((stat, i) => (
-                <li class:list={[cell, fills[i % fills.length], 'p-4 md:p-6']}>
-                  <span class="block font-display text-4xl leading-none font-black md:text-6xl">
-                    {stat.value}
-                    {stat.unit}
-                  </span>
-                  <span class="label mt-3 block text-[0.8125rem] leading-snug normal-case">{stat.label}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </Section>
-
-        <!-- EXPERIENCE -->
-        <Section id="experience" accent="pink" index={2} label="Experience" meta={`${experience.length} roles`} title="Work so far">
+      <Section id="experience" title="Experience">
+        <div class="space-y-6">
           {
             experience.map((job) => (
-              <article data-reveal id={job.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8 lg:grid-cols-1">
-                <div class="md:col-span-3 lg:col-span-1 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
-                  <p class="label inline-block border-2 border-ink bg-pink px-2 py-0.5">{job.period}</p>
-                  <p class="label mt-2 lg:mt-0">{job.location}</p>
-                </div>
-                <div class="md:col-span-9 lg:col-span-1">
-                  <h3 class="font-display text-2xl leading-tight font-black uppercase md:text-3xl">{job.role}</h3>
-                  <p class="mt-1 text-lg font-semibold">{job.org}</p>
-
+              <details data-reveal class="group">
+                <summary class={`${summary} flex items-start gap-3`}>
+                  <Row title={job.org} subtitle={`${job.role} · ${job.location}`} period={job.period}>
+                    <span class="mt-1 inline-flex items-center gap-1 text-sm text-accent">
+                      <span class="group-open:hidden">What I did</span>
+                      <span class="hidden group-open:inline">Show less</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </span>
+                  </Row>
+                </summary>
+                <div class="mt-5 space-y-8 sm:pl-15">
                   {job.groups.map((group) => (
-                    <div class="mt-8">
+                    <div class="space-y-3">
                       {group.title && (
-                        <h4 class="flex flex-wrap items-center gap-3 font-display text-lg font-extrabold uppercase md:text-xl">
+                        <h4 class="font-display font-bold">
                           {group.title}
-                          {group.badge && <span class="label bg-blue px-2 py-0.5 text-[0.8125rem] text-white">{group.badge}</span>}
+                          {group.badge && <span class="font-sans text-sm font-normal text-muted"> · {group.badge}</span>}
                         </h4>
                       )}
-                      <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-                        <div class:list={[group.log ? 'lg:col-span-7' : 'lg:col-span-12', leftLogs.has(group) && 'lg:order-last']}>
-                          <ul class="square-list max-w-[70ch] space-y-3 leading-relaxed">
-                            {group.points.map((point) => (
-                              <li>{point}</li>
-                            ))}
-                          </ul>
-                          {group.stack && (
-                            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
-                              {group.stack.map((tech) => (
-                                <li class={tag}>{tech}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                        {group.log && (
-                          <div class="lg:col-span-5">
-                            <LogPane title={group.log.title} lines={group.log.lines} />
-                          </div>
-                        )}
-                      </div>
+                      <ul class={points}>
+                        {group.points.map((point) => <li>{point}</li>)}
+                      </ul>
+                      {group.stack && <Tags items={group.stack} label="Tech used" />}
                     </div>
                   ))}
                 </div>
-              </article>
+              </details>
             ))
           }
-        </Section>
+        </div>
+      </Section>
 
-        <!-- PROJECTS -->
-        <Section id="projects" accent="blue" index={3} label="Projects" meta={`${projects.length} builds`} title="Things I've built">
+      <Section id="projects" title="Projects">
+        <div class="grid gap-4 sm:grid-cols-2 sm:items-start">
           {
-            projects.map((project, i) => (
-              <article data-reveal id={project.id} class="grid grid-cols-1 gap-3 border-t-[3px] border-ink py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8">
-                <p aria-hidden="true" class="self-start justify-self-start border-[3px] border-ink bg-blue px-2 py-1 font-display text-2xl leading-none font-black text-white shadow-brut-sm md:col-span-1 md:text-3xl">
-                  {pad2(i + 1)}
-                </p>
-                <div class="md:col-span-11">
-                  <h3 class="font-display text-3xl leading-[0.95] font-black uppercase md:text-5xl">{project.name}</h3>
-                  <p class="mt-3 max-w-[60ch] text-lg">{project.summary}</p>
-
-                  <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-                    <div class="lg:col-span-7">
-                      <ul class="square-list max-w-[60ch] space-y-3 leading-relaxed">
-                        {project.points.map((point) => (
-                          <li>{point}</li>
-                        ))}
-                      </ul>
-                      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tech used">
-                        {project.stack.map((t) => (
-                          <li class={tag}>{t}</li>
-                        ))}
-                      </ul>
-                      {project.links && (
-                        <p class="mt-6 flex flex-wrap gap-3">
-                          {project.links.map((link) => (
-                            <a href={link.href} {...external} class="press label bg-yellow px-4 py-2">
-                              {link.label} <span aria-hidden="true">↗</span>
-                            </a>
-                          ))}
-                        </p>
-                      )}
-                    </div>
-
-                    <!-- The pipeline, drawn as a stack of boxes joined by arrows. -->
-                    <div class="lg:col-span-5">
-                      <p class="label mb-3">Pipeline</p>
-                      <ol class="flex flex-wrap items-center gap-y-3 lg:flex-col lg:items-stretch lg:gap-y-0" aria-label="Pipeline stages">
-                        {project.pipeline.map((stage, j) => (
-                          <li data-reveal class="flex items-center lg:flex-col lg:items-stretch">
-                            <span class:list={['label border-[3px] border-ink px-3 py-1.5 shadow-brut-sm', j === project.pipeline.length - 1 ? 'bg-ink text-paper' : fills[j % fills.length]]}>
-                              {stage}
-                            </span>
-                            {j < project.pipeline.length - 1 && (
-                              <span aria-hidden="true" class="px-1.5 font-mono text-lg font-black lg:py-0.5 lg:text-center">
-                                <span class="lg:hidden">→</span>
-                                <span class="hidden lg:inline">↓</span>
-                              </span>
-                            )}
-                          </li>
-                        ))}
-                      </ol>
-                      <p aria-hidden="true" class="py-1.5 font-mono text-lg font-black lg:text-center">↓</p>
-                      <figure data-ui class="brut -rotate-1 bg-white">
-                        <figcaption class="border-b-[3px] border-ink px-3 py-1.5 font-mono text-[0.8125rem] font-bold break-words">
-                          Example output · {project.output.title}
-                        </figcaption>
-                        <div class="space-y-1 px-3 py-3 font-mono text-[0.8125rem] leading-relaxed break-words">
-                          {project.output.lines.map((line) => (
-                            <p>{line}</p>
-                          ))}
-                        </div>
-                        <p class="border-t-[3px] border-ink px-3 py-1.5 font-mono text-[0.8125rem] break-words text-ink/70">{project.output.footer}</p>
-                      </figure>
-                    </div>
-                  </div>
-                </div>
-              </article>
+            projects.map((project) => (
+              <div data-reveal>
+                <article class="space-y-4 rounded-2xl border border-line bg-card p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5">
+                  <h3 class="font-display text-lg leading-snug font-bold">{project.name}</h3>
+                  <p class="text-[0.9375rem] leading-relaxed text-muted">{project.summary}</p>
+                  <Tags items={project.stack} label="Tech used" />
+                  <details class="border-t border-line pt-3">
+                    <summary class={`${summary} text-sm text-accent`}>How it works</summary>
+                    <p class="mt-3 text-sm leading-relaxed font-medium">{project.pipeline.join(' → ')}</p>
+                    <ul class={`${points} mt-3`}>
+                      {project.points.map((point) => <li>{point}</li>)}
+                    </ul>
+                  </details>
+                  {project.links && (
+                    <p class="flex gap-4 text-sm">
+                      {project.links.map((link) => (
+                        <a href={link.href} rel="noopener noreferrer" class="text-accent underline-offset-4 hover:underline">{link.label}</a>
+                      ))}
+                    </p>
+                  )}
+                </article>
+              </div>
             ))
           }
-        </Section>
+        </div>
+      </Section>
 
-        <!-- SKILLS -->
-        <Section id="skills" accent="green" index={4} label="Skills" meta={`${skills.length} stacks`} title="The stack">
-          <ul data-reveal class:list={['grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', table]}>
-            {
-              skills.map((group, i) => (
-                <li class:list={[cell, 'bg-paper p-5']}>
-                  <h3 class="flex items-baseline gap-2">
-                    <span class="label">{pad2(i + 1)}</span>
-                    <span class="font-display text-lg font-black uppercase">{group.name}</span>
-                  </h3>
-                  <ul class="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((item) => {
-                      const hit = findRoute(item, routes);
-                      const chip = 'px-2 py-0.5 font-mono text-[0.8125rem] font-semibold';
-                      const plain = 'border-2 border-ink shadow-brut-sm';
-                      // A skill that routes to this section stays plain: a link to itself is pointless.
-                      return hit && hit.route.target !== 'skills' ? (
-                        <li>
-                          <a href={`#${hit.route.target}`} title={`Used in ${hit.route.label}`} class:list={['inline-block', chip, 'press', fills[i % 3]]}>
-                            {item}
-                          </a>
-                        </li>
-                      ) : (
-                        <li class:list={[chip, plain, fills[i % 3]]}>{item}</li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              ))
-            }
-          </ul>
-        </Section>
-
-        <!-- EDUCATION -->
-        <Section
-          id="education"
-          accent="yellow"
-          index={5}
-          label="Education"
-          meta={`${education.length} schools · ${certifications.length} cert`}
-          title="Education"
-        >
-          <ul data-reveal class:list={['grid grid-cols-1 md:grid-cols-2', table]}>
-            {
-              education.map((school) => (
-                <li class:list={[cell, 'bg-paper p-5 md:p-7']}>
-                  <p class="label">{school.period}</p>
-                  <h3 class="mt-3 font-display text-xl leading-tight font-black uppercase md:text-2xl">{school.name}</h3>
-                  <p class="mt-2 text-lg">{school.degree}</p>
-                  <p class="mt-3 flex flex-wrap items-center gap-3">
-                    <span class="label border-2 border-ink bg-green px-2 py-0.5">{school.detail}</span>
-                    <span class="label">{school.location}</span>
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-          <h3 data-reveal class="label mt-12">Certifications</h3>
-          <ul data-reveal class="mt-4 flex flex-wrap gap-3">
-            {certifications.map((cert) => <li class="label -rotate-1 border-[3px] border-ink bg-pink px-3 py-1.5 shadow-brut-sm">{cert}</li>)}
-          </ul>
-        </Section>
-
-        <!-- RÉSUMÉ -->
-        <Section id="resume" accent="pink" index={6} label="Résumé" meta={`PDF · 1 page · ${resumeKb} KB`} title="The one-pager">
-          <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-            <!-- The preview: page one of the PDF, framed like a sheet on a desk. Click to open the PDF. -->
-            <a
-              href={person.resume.file}
-              target="_blank"
-              rel="noopener"
-              data-reveal
-              class="group brut block bg-white p-3 lg:col-span-7 md:p-5"
-            >
-              <span class="block max-h-[26rem] -rotate-1 overflow-hidden border-2 border-ink transition-transform group-hover:rotate-0 group-focus-visible:rotate-0 md:max-h-[38rem]">
-                <Picture
-                  src={resumePreview}
-                  formats={['avif', 'webp']}
-                  widths={[400, 700, 1000]}
-                  sizes="(min-width: 1024px) 620px, calc(100vw - 4rem)"
-                  alt={`Preview of page one of ${person.name}'s resume`}
-                  class="block h-auto w-full"
-                />
-              </span>
-              <span class="label mt-3 flex items-center justify-between">
-                <span>Page 1 of 1</span>
-                <span>Click to open <span aria-hidden="true">↗</span></span>
-              </span>
-            </a>
-
-            <div data-reveal class="lg:col-span-5">
-              <p class="font-display text-2xl leading-tight font-black uppercase">
-                Same story, formatted for applications.
-              </p>
-              <p class="mt-4 text-lg leading-relaxed">
-                Everything on this page as a single PDF, laid out for recruiters and applicant tracking systems.
-                Last updated {person.resume.updated}.
-              </p>
-              <div class="mt-8 flex flex-wrap gap-4">
-                <a href={person.resume.file} download class="press label bg-yellow px-5 py-3">
-                  Download PDF <span aria-hidden="true">↓</span>
-                </a>
-                <a href={person.resume.file} target="_blank" rel="noopener" class="press label bg-white px-5 py-3">
-                  Open in new tab <span aria-hidden="true">↗</span>
-                </a>
+      <Section id="skills" title="Skills">
+        <p data-reveal class="-mt-3 text-muted md:-mt-5">Technologies I work with</p>
+        <div data-reveal class="my-10"><LogoStrip /></div>
+        <div class="space-y-5">
+          {
+            skills.map((group) => (
+              <div data-reveal class="grid gap-2 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                <h3 class="text-sm leading-6 font-medium">{group.name}</h3>
+                <Tags items={group.items} label={group.name} />
               </div>
-            </div>
-          </div>
-        </Section>
+            ))
+          }
+        </div>
+      </Section>
 
-        <!-- CONTACT -->
-        <Section id="contact" accent="blue" index={7} label="Contact" meta={person.location} title="Get in touch">
-          <form hidden data-reveal data-contact data-email={person.email} data-subject={contactPrompt.subject} class="max-w-[46ch]">
-            <p id="contact-prompt" class="text-xl leading-snug md:text-2xl">
-              {contactPrompt.lead}<br /><strong class="font-bold">{contactPrompt.ask}</strong>
-            </p>
-            <div class="relative mt-4">
-              <input
-                name="body"
-                type="text"
-                required
-                autocomplete="off"
-                aria-labelledby="contact-prompt"
-                placeholder={contactPrompt.placeholder}
-                class="brut block h-16 w-full min-w-0 bg-white py-0 pr-20 pl-4 font-mono text-base placeholder:text-ink/60"
-              />
-              <button type="submit" aria-label="Send" class="absolute top-2 right-2 grid h-12 w-12 cursor-pointer place-items-center bg-ink font-mono text-xl font-black text-paper">
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <p class="label mt-3">{contactPrompt.terminalHint}</p>
-          </form>
-          <ul data-reveal class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {
-              contactCards.map((card) => (
-                <li>
-                  <a
-                    href={card.href}
-                    {...(card.href.startsWith('http') ? external : {})}
-                    class="press flex h-full items-start justify-between gap-4 bg-white p-5"
-                  >
-                    <span class="min-w-0">
-                      <span class="label inline-block border-2 border-ink bg-yellow px-2 py-0.5">{card.label}</span>
-                      <span class="mt-2 block font-semibold break-words">{card.value}</span>
-                    </span>
-                    <span aria-hidden="true" class="font-mono text-lg font-black">↗</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </Section>
-      </main>
+      <Section id="education" title="Education">
+        <div class="space-y-6">
+          {
+            education.map((school) => (
+              <div data-reveal>
+                <Row title={school.name} subtitle={school.degree} period={school.period} logo={school.logo}>
+                  <p class="text-sm leading-relaxed text-muted">{school.detail} · {school.location}</p>
+                </Row>
+              </div>
+            ))
+          }
+          <p data-reveal class="text-sm leading-relaxed text-muted">Certification: {certifications.join(', ')}</p>
+        </div>
+      </Section>
 
-    <footer class="mt-28 border-t-[3px] border-ink pt-10 pb-24 md:mt-40">
-      <p
-        aria-hidden="true"
-        class="font-display text-[clamp(3rem,15vw,10rem)] leading-[0.85] font-black tracking-tight uppercase"
-      >
-        {person.firstName}<br />{person.lastName}<span class="ml-[0.04em] inline-block h-[0.2em] w-[0.2em] border-[0.04em] border-ink bg-yellow"></span>
-      </p>
-      <p class="label mt-6 max-w-[48ch] leading-relaxed">
-        {person.role}, {person.location}. Built with Astro. No cookies, no trackers.
-      </p>
-      <p class="label mt-6">Built {buildDate} · {commit}</p>
-      <p class="label mt-10 border-t-[3px] border-ink pt-4">© {year} {person.name}</p>
-      <div class="mt-12"><PixelArt /></div>
+      <section id="contact" aria-labelledby="contact-title" class="pt-28 text-center md:pt-36">
+        <div data-reveal>
+          <h2 id="contact-title" class="font-display text-4xl font-bold tracking-tighter sm:text-5xl">Get in touch</h2>
+          <p class="mt-4 text-lg leading-relaxed text-muted">{contactLead}</p>
+          <a href={`mailto:${person.email}`} class="mt-2 inline-block py-2 text-lg text-accent underline-offset-4 hover:underline">{person.email}</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-20 flex flex-col items-center gap-6 text-center text-sm text-muted">
+      <PixelArt />
+      <p>© {year} {person.name}</p>
     </footer>
   </div>
 
-  <a
-    href="#top"
-    aria-label="Back to top"
-    class="press fixed right-4 bottom-4 z-30 grid h-11 w-11 place-items-center bg-yellow font-mono text-lg font-black md:right-6 md:bottom-6"
-  >
-    <span aria-hidden="true">↑</span>
-  </a>
-
-  <!-- Easter egg: the >_ Terminal button and its pop-up window. -->
-  <Terminal />
+  <Dock />
 </Base>
-
-<script>
-  // Without JavaScript the form stays hidden (the CSP blocks form submission) and the contact cards cover it.
-  const form = document.querySelector<HTMLFormElement>('[data-contact]');
-  const input = form?.querySelector('input');
-  if (form && input) {
-    form.hidden = false;
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const { email = '', subject = '' } = form.dataset;
-      location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(input.value)}`;
-    });
-  }
-</script>

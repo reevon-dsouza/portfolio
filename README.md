@@ -1,9 +1,9 @@
 # Reevon Dsouza: portfolio
 
-A one-page, neo-brutalist portfolio. Static HTML built with [Astro](https://astro.build),
+A one-page, minimal portfolio with light and dark modes. Static HTML built with [Astro](https://astro.build),
 styled with [Tailwind CSS](https://tailwindcss.com), deployed on Netlify.
 
-- About 2 KB of JavaScript in total (the "route me" box). Everything else is plain HTML and CSS.
+- Very little JavaScript: fade-ins, the scroll bar at the top, the light/dark switch and the cat. The page works without it.
 - Fonts are self-hosted. No Google Fonts, analytics, cookies or third-party scripts.
 - Strict security headers (see `public/_headers`).
 
@@ -32,14 +32,16 @@ Astro sends anonymous usage stats by default. To switch that off on your machine
 **Everything the site says is in one file: [`src/data/resume.ts`](src/data/resume.ts).**
 Open it, edit the text, save. If `npm run dev` is running, the browser updates instantly.
 
-- **New job:** copy an object in the `experience` list and change the fields. `id` becomes the
-  link target (`#your-id`), so keep it lowercase with dashes.
-- **New project:** copy an object in `projects`. `pipeline` is the row of connected boxes.
-  To add a GitHub or demo button, add `links: [{ label: 'Code', href: 'https://…' }]`.
-- **Big numbers in About:** the `stats` list.
-- **Hero headline and fact strip:** `headline` and `heroFacts` in `person`.
-- **The "route me" box:** the `routes` list at the bottom. Each `pattern` is a regular
-  expression; the first one that matches what the visitor typed wins.
+- **New job:** copy an object in the `experience` list and change the fields.
+- **New project:** copy an object in `projects`. `pipeline` is the "A → B → C" line under "How it works".
+  To add a GitHub or demo link, add `links: [{ label: 'Code', href: 'https://…' }]`.
+- **Intro under your name:** `role` and `pitch` in `person`.
+- **Picture in the circle:** `public/avatar.svg`. To use a photo, put a square one in `public/` and change
+  the `src` of the `<img>` near the top of `src/pages/index.astro`.
+- **Skills:** the `skills` list. Logos in the moving strip are matched by name; a skill with no logo is
+  just listed below it. If a logo has a different name, add it to `aliases` in `src/components/LogoStrip.astro`.
+- **School logo:** put a square image in `public/` and set `logo` on the school.
+- **New profile link:** add it to `socials`, and its icon to `icons` in `src/components/Dock.astro`.
 - **Page title and Google snippet:** `seoTitle` and `seoDescription` in `person`.
 
 If you mistype a field name, `npm run build` stops with an error that names the line.
@@ -50,39 +52,31 @@ If you mistype a field name, `npm run build` stops with an error that names the 
 
 | File                           | What it is                                                                     |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| `src/pages/index.astro`        | The page layout: arranges the sections                                         |
-| `src/components/Nav.astro`     | The sticky top bar                                                             |
-| `src/components/Hero.astro`    | The first screen                                                               |
-| `src/components/Section.astro` | Section wrapper: numbered label, thick rule, big heading                       |
-| `src/components/RouteBox.astro`| The "route me" search box and section links                                    |
+| `src/pages/index.astro`        | The page: intro, sections and footer                                           |
+| `src/components/Dock.astro`    | The floating icon bar and the light/dark switch                                |
+| `src/components/LogoStrip.astro` | The two moving rows of skill logos                                           |
+| `src/components/ScrollProgress.astro` | The gradient line at the top that fills as you scroll                   |
+| `src/components/Section.astro` | Section wrapper: heading and spacing                                           |
+| `src/components/Row.astro`     | One job or school line                                                         |
+| `src/components/Tags.astro`    | The small rounded tags                                                         |
+| `src/components/PixelArt.astro`| The cat at the end of the page                                                 |
 | `src/layouts/Base.astro`       | `<head>`: title, description, social-share tags, JSON-LD                       |
-| `src/styles/global.css`        | Colours, fonts, shadows, the button "press" effect                             |
+| `src/styles/global.css`        | Colours (light and dark), fonts, the dot pattern, fade-ins                     |
+| `public/theme.js`              | Applies a saved light/dark choice before the page shows                        |
 | `src/pages/og.png.ts`          | Draws the share image (`/og.png`) at build time                                |
 | `astro.config.mjs`             | Site URL, fonts, Content-Security-Policy                                       |
 | `public/_headers`              | Security headers Netlify sends                                                 |
 
-### Colours (all pass WCAG AA)
+### Colours
 
-Accents are only ever background fills, never text colour on the paper background.
-
-| Name   | Hex       | Text on it                                 |
-| ------ | --------- | ------------------------------------------ |
-| paper  | `#F6F1E7` | ink `#111111`, 16.8:1                      |
-| yellow | `#FFD23F` | ink, 13.1:1                                |
-| green  | `#2EC27E` | ink, 8.2:1                                 |
-| pink   | `#FF6B9A` | ink, 7.0:1                                 |
-| blue   | `#3A5BFF` | **white only**, 5.1:1 (ink fails at 3.7:1) |
+They live at the top of `src/styles/global.css`, written as `light-dark(light, dark)`. The page follows
+the visitor's system setting until they use the switch in the icon bar.
 
 ### The résumé download
 
-The site has a "Résumé ↓" button in the hero, a Résumé section with a preview of the page,
-and a `resume` command in the terminal. They all use two files:
-
-- `public/Reevon-Dsouza-Resume.pdf`: the PDF visitors download
-- `src/assets/resume-preview.png`: the picture of page one (Astro turns it into small AVIF/WebP files)
-
-Both are made from your LaTeX resume with **the phone number removed**. Never copy a resume
-PDF into `public/` by hand: your real PDFs contain your phone number.
+The document icon in the bar opens `public/Reevon-Dsouza-Resume.pdf`. It's made from your LaTeX
+resume with **the phone number removed**. Never copy a resume PDF into `public/` by hand: your real
+PDFs contain your phone number.
 
 When your resume changes, run this from the `portfolio` folder (needs MiKTeX, which you have):
 
@@ -90,36 +84,8 @@ When your resume changes, run this from the `portfolio` folder (needs MiKTeX, wh
 npm run resume -- ../latest/reevon_dsouza.tex
 ```
 
-Then update `resume.updated` in `src/data/resume.ts` (e.g. `'Dec 2026'`), commit and push.
+Then commit and push.
 The script refuses to publish if anything that looks like a phone number is still in the file.
-
-### Easter eggs
-
-**A pop-up terminal** (code: `src/components/Terminal.astro`). Visitors open it with the
-**>\_ Terminal** button in the bottom-left corner, or by pressing the **`** key. Esc, the ✕,
-clicking outside, or typing `exit` closes it. Up/Down arrows recall earlier commands.
-All output comes from `src/data/resume.ts`, so it stays in sync with the page.
-
-| Command                                | What happens                                                           |
-| -------------------------------------- | ---------------------------------------------------------------------- |
-| `help` or `?`                          | Lists the commands                                                     |
-| `resume` or `cv`                       | Opens the résumé PDF in a new tab                                      |
-| `whoami`, `about`                      | Name, role, location; the About text                                   |
-| `ls`                                   | Lists the sections                                                     |
-| `projects`, `experience`, `skills`, `education`, `contact` | Prints that section as terminal output                 |
-| `cd <section>`                         | Closes the terminal and jumps there (e.g. `cd projects`)               |
-| `open github` / `open linkedin`        | Opens the profile in a new tab                                         |
-| `ping`                                 | Times a real regex lookup and compares it to the old 1.2 s LLM router  |
-| `chaos`                                | Toggles chaos mode: every box on the page tilts crooked                |
-| `rm -rf /`                             | The window shakes: "Blocked by a guardrail node"                       |
-| `sudo <anything>`                      | "visitor is not in the sudoers file. This incident will be reported." |
-| `sudo hire reevon`                     | Opens the visitor's email app with a pre-filled subject line to you    |
-| anything unknown                       | If it matches a route-box keyword, suggests where to `cd`              |
-
-Also:
-
-- The **Konami code** (↑ ↑ ↓ ↓ ← → ← → B A) anywhere on the page toggles chaos mode.
-- Developers who open the browser console get a hello that points them to the terminal.
 
 ## Deploy to Netlify
 
@@ -189,6 +155,8 @@ font files, but the override keeps `npm audit` clean. Remove it once `satori` up
 
 ## Fonts and licences
 
-- [Archivo](https://fonts.google.com/specimen/Archivo) and
-  [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both under the SIL Open Font License.
+- Skill logos are from [Simple Icons](https://simpleicons.org) (CC0). Brand and college logos remain
+  trademarks of their owners.
+- [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) and
+  [Inter](https://rsms.me/inter/), both under the SIL Open Font License.
   They are installed from npm (`@fontsource-variable/*`) and served from this site.

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15103a"/>
+      <stop offset=".5" stop-color="#5a2a8c"/>
+      <stop offset="1" stop-color="#ff6b9a"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8fbff"/>
+      <stop offset="1" stop-color="#22c3ee"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#3fdcf5" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#3fdcf5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="240" height="240" fill="url(#sky)"/>
+  <g fill="#fff">
+    <circle cx="42" cy="66" r="1.8"/><circle cx="66" cy="34" r="1.4"/><circle cx="196" cy="62" r="1.8"/>
+    <circle cx="172" cy="28" r="1.4"/><circle cx="26" cy="104" r="1.4"/><circle cx="214" cy="100" r="1.4"/>
+  </g>
+  <circle cx="120" cy="98" r="70" fill="#ffd23f"/>
+
+  <!-- City -->
+  <path fill="#33195f" d="M0 240V150h18v-16h20v26h14v-38h22v30h92v-24h20v-20h18v34h14v-14h22v112z"/>
+  <g fill="#ffd23f" opacity=".8">
+    <path d="M8 160h4v5H8zM24 144h4v5h-4zM58 132h4v5h-4zM66 144h4v5h-4zM226 138h4v5h-4zM194 118h4v5h-4z"/>
+  </g>
+
+  <!-- Hoodie -->
+  <path fill="#14112a" d="M10 240c4-42 40-58 76-68h68c36 10 72 26 76 68z"/>
+  <path fill="#1f1a40" d="M120 42c-38 6-54 40-52 78 1 28 12 48 26 62h52c14-14 25-34 26-62 2-38-14-72-52-78z"/>
+  <path fill="none" stroke="#ff6b9a" stroke-width="3" stroke-linecap="round" d="M128 45c30 9 43 40 41 75-1 25-10 44-21 57"/>
+
+  <!-- Face in shadow, lit by the glasses -->
+  <path fill="#07060f" d="M120 68c-24 0-35 22-34 50 1 30 17 52 34 52s33-22 34-52c1-28-10-50-34-50z"/>
+  <ellipse cx="120" cy="120" rx="42" ry="28" fill="url(#glow)"/>
+  <rect x="89" y="108" width="28" height="20" rx="6" fill="url(#lens)"/>
+  <rect x="123" y="108" width="28" height="20" rx="6" fill="url(#lens)"/>
+  <path stroke="#b8fbff" stroke-width="3" d="M116 115h8"/>
+  <path stroke="#0b5f7d" stroke-width="2.4" stroke-linecap="round" d="M94 114h10M94 118.500h16M94 123h7M128 114h15M128 118.500h8M128 123h12"/>
+
+  <!-- Drawstrings -->
+  <path fill="none" stroke="#f4f4f5" stroke-width="3" stroke-linecap="round" d="M106 180c-2 12-1 20-3 32M134 180c2 12 1 18 3 28"/>
+
+  <!-- The cat -->
+  <g fill="#08070f">
+    <path d="M172 204c-2-18 4-28 18-28s20 10 18 28z"/>
+    <path d="M171 146l10 7h18l10-7 1 20c0 11-9 18-20 18s-20-7-20-18z"/>
+    <path fill="none" stroke="#08070f" stroke-width="5" stroke-linecap="round" d="M206 200c13-2 14-14 8-21"/>
+  </g>
+  <g fill="#ffd23f"><circle cx="182" cy="165" r="4.200"/><circle cx="198" cy="165" r="4.200"/></g>
+  <g fill="#08070f"><ellipse cx="182" cy="165" rx="1.300" ry="3.400"/><ellipse cx="198" cy="165" rx="1.300" ry="3.400"/></g>
+  <path fill="#ff6b9a" d="M188 171h4l-2 2.600z"/>
+</svg>

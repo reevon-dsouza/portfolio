@@ -6,8 +6,7 @@
  * 1. Copies the .tex and removes the phone-number line (and the "|" after it),
  *    so your phone number is never published.
  * 2. Compiles it with pdflatex into a temporary folder (needs MiKTeX/TeX Live).
- * 3. Writes public/Reevon-Dsouza-Resume.pdf (the download) and
- *    src/assets/resume-preview.png (the picture shown on the page, via pdftoppm).
+ * 3. Writes public/Reevon-Dsouza-Resume.pdf (the download).
  *
  * Your original .tex is never changed.
  */
@@ -42,12 +41,10 @@ const work = mkdtempSync(join(tmpdir(), 'resume-'));
 try {
   writeFileSync(join(work, 'resume.tex'), clean);
   execFileSync('pdflatex', ['-interaction=nonstopmode', '-halt-on-error', 'resume.tex'], { cwd: work, stdio: 'ignore' });
-  execFileSync('pdftoppm', ['-png', '-r', '160', '-singlefile', 'resume.pdf', 'preview'], { cwd: work });
   copyFileSync(join(work, 'resume.pdf'), 'public/Reevon-Dsouza-Resume.pdf');
-  copyFileSync(join(work, 'preview.png'), 'src/assets/resume-preview.png');
-  console.log('Updated public/Reevon-Dsouza-Resume.pdf and src/assets/resume-preview.png');
+  console.log('Updated public/Reevon-Dsouza-Resume.pdf');
 } catch (error) {
-  console.error('Build failed. Check that pdflatex and pdftoppm are installed.', error.message);
+  console.error('Build failed. Check that pdflatex is installed.', error.message);
   process.exitCode = 1;
 } finally {
   rmSync(work, { recursive: true, force: true });

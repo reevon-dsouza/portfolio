@@ -10,75 +10,40 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { person } from '../data/resume';
 
-// satori can't read WOFF2, so it uses the static WOFF files from @fontsource/archivo.
-const fontPath = (weight: number) => `node_modules/@fontsource/archivo/files/archivo-latin-${weight}-normal.woff`;
+// satori can't read WOFF2, so it uses the static WOFF files from @fontsource/space-grotesk.
+const fontPath = (weight: number) => `node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-${weight}-normal.woff`;
 
-const ink = '#111111';
-const paper = '#f6f1e7';
-const yellow = '#ffd23f';
-const box = (bg: string, extra: Record<string, unknown> = {}) => ({
-  background: bg,
-  border: `6px solid ${ink}`,
-  boxShadow: `12px 12px 0 0 ${ink}`,
-  ...extra,
-});
+const div = (style: Record<string, unknown>, children: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
 export const GET: APIRoute = async () => {
-  const [black, medium] = await Promise.all([readFile(fontPath(900)), readFile(fontPath(500))]);
+  const [bold, regular] = await Promise.all([readFile(fontPath(700)), readFile(fontPath(400))]);
 
   const svg = await satori(
-    {
-      type: 'div',
-      props: {
-        style: {
-          width: '1200px',
-          height: '630px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-start',
-          padding: '64px',
-          background: paper,
-          fontFamily: 'Archivo',
-          color: ink,
-        },
-        children: [
-          {
-            type: 'div',
-            props: {
-              // Black label chip with a yellow square, like the site's hero.
-              style: { display: 'flex', alignItems: 'center', alignSelf: 'flex-start', gap: '14px', background: ink, color: paper, padding: '10px 20px', fontSize: '28px', fontWeight: 500 },
-              children: [
-                { type: 'div', props: { style: { width: '14px', height: '14px', background: yellow } } },
-                `${person.role.toUpperCase()} · ${person.location.toUpperCase()}`,
-              ],
-            },
-          },
-          {
-            type: 'div',
-            props: {
-              style: { display: 'flex', flexDirection: 'column', marginTop: '48px', fontSize: '140px', fontWeight: 900, lineHeight: 1, letterSpacing: '-4px' },
-              children: [person.firstName.toUpperCase(), person.lastName.toUpperCase()].map((t) => ({
-                type: 'div',
-                props: { children: t },
-              })),
-            },
-          },
-          {
-            type: 'div',
-            props: {
-              style: box(yellow, { display: 'flex', alignSelf: 'flex-start', marginTop: '40px', padding: '12px 26px', fontSize: '44px', fontWeight: 900, lineHeight: 1 }),
-              children: `${person.headline.before} ${person.headline.highlight}${person.headline.after}`.toUpperCase(),
-            },
-          },
-        ],
-      },
-    },
+    div(
+      { width: '1200px', height: '630px', boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'space-between', padding: '80px', background: '#ffffff', color: '#0a0a0b', fontFamily: 'Space Grotesk' },
+      [
+        div({ justifyContent: 'space-between', alignItems: 'flex-start' }, [
+          div({ flexDirection: 'column', fontSize: '136px', fontWeight: 700, lineHeight: 1, letterSpacing: '-6px' }, [
+            div({}, 'Hi, I’m'),
+            div({}, person.firstName),
+          ]),
+          div(
+            { width: '200px', height: '200px', borderRadius: '100px', alignItems: 'center', justifyContent: 'center', background: '#0a0a0b', color: '#ffffff', fontSize: '100px', fontWeight: 700 },
+            person.firstName[0],
+          ),
+        ]),
+        div({ flexDirection: 'column', fontSize: '36px', lineHeight: 1.4 }, [
+          div({ fontWeight: 700 }, person.role),
+          div({ color: '#5f5f68' }, person.pitch),
+        ]),
+      ],
+    ) as Parameters<typeof satori>[0],
     {
       width: 1200,
       height: 630,
       fonts: [
-        { name: 'Archivo', data: black, weight: 900, style: 'normal' },
-        { name: 'Archivo', data: medium, weight: 500, style: 'normal' },
+        { name: 'Space Grotesk', data: bold, weight: 700, style: 'normal' },
+        { name: 'Space Grotesk', data: regular, weight: 400, style: 'normal' },
       ],
     },
   );
