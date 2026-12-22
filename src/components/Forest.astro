@@ -1,0 +1,28 @@
+---
+/** The snowy hills and pines at the end of the page. The cat sits on the front hill. */
+
+// Pines as [x, y of the foot, height]. The drawing is 2560 wide and cropped evenly, so it keeps
+// its height (and the cat its seat) on every screen up to that width. The middle 1440 are drawn by hand;
+// `sides` repeats them on level ground to the left and right.
+const sides = (trees: number[][], ground: number) =>
+  [...trees, ...trees.flatMap(([x, , h]) => [[x - 1440, ground, h], [x + 1440, ground, h]])].filter(([x]) => x > -560 && x < 2000);
+const far = sides([[60, 172, 46], [104, 166, 58], [146, 164, 44], [300, 150, 50], [338, 147, 64], [380, 146, 46], [530, 152, 44], [900, 150, 46], [944, 147, 60], [986, 146, 48], [1130, 152, 58], [1176, 157, 44], [1330, 170, 62], [1376, 174, 46]].map(([x, y, h]) => [x, y - 10, h]), 164);
+const near = sides([[30, 236, 96], [96, 226, 122], [168, 220, 84], [262, 212, 108], [420, 204, 78], [560, 200, 92], [612, 199, 62], [840, 199, 70], [892, 200, 100], [1030, 206, 74], [1160, 214, 112], [1240, 220, 86], [1330, 228, 126], [1406, 238, 92]].map(([x, y, h]) => [x, y - 22, h]), 220);
+
+// Three stacked skirts, each with snow on its upper part.
+const pine = ([x, y, h]: number[]) => {
+  const tier = (top: number, bottom: number, half: number) => `M${x} ${y - h * top}l${h * half} ${h * (top - bottom)}h${-2 * h * half}z`;
+  return {
+    tree: tier(1, 0.58, 0.17) + tier(0.8, 0.32, 0.24) + tier(0.55, 0.06, 0.31) + `M${x - h * 0.035} ${y - h * 0.07}h${h * 0.07}v${h * 0.1}h${-h * 0.07}z`,
+    snow: tier(1, 0.8, 0.081) + tier(0.62, 0.52, 0.09) + tier(0.36, 0.27, 0.11),
+  };
+};
+---
+
+<svg aria-hidden="true" viewBox="-560 0 2560 320" preserveAspectRatio="xMidYMax slice" class="absolute inset-x-0 bottom-0 -z-10 h-80 w-full">
+  <path class="fill-hill-far" d="M-560 160H0C140 146 260 128 420 132s260 14 400 6 240-14 360 2 180 20 260 20h560v160H-560z"></path>
+  {far.map(pine).map((p) => <><path class="fill-pine-far" d={p.tree} /><path class="fill-cap opacity-60" d={p.snow} /></>)}
+  <path class="fill-hill-mid" d="M-560 214H0c160-26 320-40 520-40s300-4 480 4 300 36 440 36h560v106H-560z"></path>
+  {near.map(pine).map((p) => <><path class="fill-pine" d={p.tree} /><path class="fill-cap" d={p.snow} /></>)}
+  <path class="fill-hill" d="M-560 290C-60 280 420 136 720 136s780 144 1280 154v30H-560z"></path>
+</svg>

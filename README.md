@@ -3,7 +3,7 @@
 A one-page, minimal portfolio with light and dark modes. Static HTML built with [Astro](https://astro.build),
 styled with [Tailwind CSS](https://tailwindcss.com), deployed on Netlify.
 
-- Very little JavaScript: fade-ins, the scroll bar at the top, the light/dark switch and the cat. The page works without it.
+- Very little JavaScript: fade-ins, the snow, the scroll bar at the top, the light/dark switch and the cat. The page works without it.
 - Fonts are self-hosted. No Google Fonts, analytics, cookies or third-party scripts.
 - Strict security headers (see `public/_headers`).
 
@@ -55,13 +55,16 @@ If you mistype a field name, `npm run build` stops with an error that names the 
 | `src/pages/index.astro`        | The page: intro, sections and footer                                           |
 | `src/components/Dock.astro`    | The floating icon bar and the light/dark switch                                |
 | `src/components/LogoStrip.astro` | The two moving rows of skill logos                                           |
+| `src/components/Snow.astro`    | The winter sky and falling snowflakes                                          |
+| `src/components/SnowCap.astro` | The snow resting on cards and the icon bar                                     |
+| `src/components/Forest.astro`  | The snowy hills and pines at the bottom                                        |
 | `src/components/ScrollProgress.astro` | The gradient line at the top that fills as you scroll                   |
 | `src/components/Section.astro` | Section wrapper: heading and spacing                                           |
 | `src/components/Row.astro`     | One job or school line                                                         |
 | `src/components/Tags.astro`    | The small rounded tags                                                         |
 | `src/components/PixelArt.astro`| The cat at the end of the page                                                 |
 | `src/layouts/Base.astro`       | `<head>`: title, description, social-share tags, JSON-LD                       |
-| `src/styles/global.css`        | Colours (light and dark), fonts, the dot pattern, fade-ins                     |
+| `src/styles/global.css`        | Colours (light and dark), fonts, winter sky, fade-ins                     |
 | `public/theme.js`              | Applies a saved light/dark choice before the page shows                        |
 | `src/pages/og.png.ts`          | Draws the share image (`/og.png`) at build time                                |
 | `astro.config.mjs`             | Site URL, fonts, Content-Security-Policy                                       |
@@ -71,6 +74,13 @@ If you mistype a field name, `npm run build` stops with an error that names the 
 
 They live at the top of `src/styles/global.css`, written as `light-dark(light, dark)`. The page follows
 the visitor's system setting until they use the switch in the icon bar.
+
+### Snow theme
+
+To end the winter look, delete the `<Snow />`, `<SnowCap />` and `<Forest />` lines in
+`src/pages/index.astro` and `src/components/Dock.astro`. The icy colours are the tokens at the top of
+`src/styles/global.css`, the portrait is `public/avatar.svg`, and the cat's scarf is the `R` pixels in
+`src/components/PixelArt.astro`.
 
 ### The résumé download
 

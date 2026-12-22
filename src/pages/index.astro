@@ -4,10 +4,13 @@
  */
 import Base from '../layouts/Base.astro';
 import Dock from '../components/Dock.astro';
+import Forest from '../components/Forest.astro';
 import LogoStrip from '../components/LogoStrip.astro';
 import PixelArt from '../components/PixelArt.astro';
 import Row from '../components/Row.astro';
 import ScrollProgress from '../components/ScrollProgress.astro';
+import Snow from '../components/Snow.astro';
+import SnowCap from '../components/SnowCap.astro';
 import Section from '../components/Section.astro';
 import Tags from '../components/Tags.astro';
 import { about, certifications, contactLead, education, experience, person, projects, skills } from '../data/resume';
@@ -18,8 +21,9 @@ const points = 'list-disc space-y-2 pl-4 text-[0.9375rem] leading-relaxed text-m
 ---
 
 <Base>
+  <Snow />
   <ScrollProgress />
-  <div id="top" class="mx-auto max-w-2xl px-6 pt-16 pb-32 md:pt-24">
+  <div id="top" class="mx-auto max-w-2xl px-6 pt-16 md:pt-24">
     <main id="main" tabindex="-1" class="outline-none">
       <header>
         <div class="flex items-start justify-between gap-6">
@@ -89,7 +93,8 @@ const points = 'list-disc space-y-2 pl-4 text-[0.9375rem] leading-relaxed text-m
           {
             projects.map((project) => (
               <div data-reveal>
-                <article class="space-y-4 rounded-2xl border border-line bg-card p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5">
+                <article class="relative space-y-4 rounded-2xl border border-line bg-card p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5">
+                  <SnowCap />
                   <h3 class="font-display text-lg leading-snug font-bold">{project.name}</h3>
                   <p class="text-[0.9375rem] leading-relaxed text-muted">{project.summary}</p>
                   <Tags items={project.stack} label="Tech used" />
@@ -153,11 +158,13 @@ const points = 'list-disc space-y-2 pl-4 text-[0.9375rem] leading-relaxed text-m
       </section>
     </main>
 
-    <footer class="mt-20 flex flex-col items-center gap-6 text-center text-sm text-muted">
-      <PixelArt />
-      <p>© {year} {person.name}</p>
-    </footer>
   </div>
+
+  <footer class="relative isolate flex flex-col items-center gap-4 px-6 pt-36 pb-28 text-center text-sm text-muted">
+    <Forest />
+    <PixelArt />
+    <p>© {year} {person.name}</p>
+  </footer>
 
   <Dock />
 </Base>

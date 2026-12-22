@@ -1,6 +1,7 @@
 ---
 /** The floating icon bar at the bottom: home, profiles, email, résumé and the light/dark switch. */
 import { person, socials } from '../data/resume';
+import SnowCap from './SnowCap.astro';
 
 // Outline icons are from Lucide (ISC licence); the two brand marks are filled shapes.
 const icons: Record<string, { d: string; filled?: boolean }> = {
@@ -33,6 +34,7 @@ const stroke = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'strok
 ---
 
 <nav aria-label="Main" class="rise fixed inset-x-0 bottom-4 z-30 mx-auto w-fit rounded-full border border-line bg-card p-1.5 shadow-lg shadow-black/5 [animation-delay:350ms] md:bottom-6">
+  <SnowCap />
   <ul class="flex items-center">
     {
       links.map(({ label, href, icon }) => (

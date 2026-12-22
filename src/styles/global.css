@@ -5,18 +5,34 @@
   light-dark(a, b) picks a on light pages and b on dark ones, so no component needs a dark variant.
 */
 @theme {
-  --color-paper: light-dark(#ffffff, #0a0a0b);
-  --color-card: light-dark(#ffffff, #131316);
-  --color-soft: light-dark(#f4f4f5, #1d1d21);
-  --color-line: light-dark(#e4e4e7, #2c2c32);
-  --color-ink: light-dark(#0a0a0b, #fafafa);
-  --color-muted: light-dark(#5f5f68, #a5a5ae);
-  --color-accent: light-dark(#1d64d8, #7ab0ff);
+  --color-paper: light-dark(#f2f7fc, #0b1322);
+  --color-card: light-dark(#ffffff, #121d31);
+  --color-soft: light-dark(#e6eff8, #1b2942);
+  --color-line: light-dark(#d2e0ee, #2a3b58);
+  --color-ink: light-dark(#0b1729, #f3f8fd);
+  --color-muted: light-dark(#4d5e76, #a6b6cd);
+  --color-accent: light-dark(#165fc0, #7fc3ff);
+
+  /* The winter scene. */
+  --color-sky: light-dark(#dcebf9, #0a1730);
+  --color-aurora-1: light-dark(#ffffff, rgb(45 212 191 / 0.2));
+  --color-aurora-2: light-dark(#cfe3f7, rgb(99 102 241 / 0.24));
+  --color-snow: light-dark(#8db7e0, #f1f7ff);
+  --color-cap: light-dark(#ffffff, #eef5fd);
+  /* Snow on cards: tinted on light pages, where white would vanish against the card. */
+  --color-drift: light-dark(#cfe3f6, #eef5fd);
+  --color-drift-edge: light-dark(#b4d0ea, #8fabd0);
+  --color-hill-far: light-dark(#d3e3f2, #14233f);
+  --color-hill-mid: light-dark(#e3eef8, #1a2c4d);
+  --color-hill: light-dark(#ffffff, #22375c);
+  --color-pine-far: light-dark(#a3bfd6, #1d3353);
+  --color-pine: light-dark(#5f8a9c, #0d1a30);
 
   /* Only the pixel cat uses these. */
   --color-cat: light-dark(#111111, #4a4a54);
   --color-pink: #ff6b9a;
   --color-yellow: #ffd23f;
+  --color-red: #e5484d;
 
   --font-display: var(--font-space-grotesk);
   --font-sans: var(--font-inter);
@@ -44,17 +60,6 @@
     font-family: var(--font-sans);
   }
 
-  /* A faint field of dots behind the top of the page, fading out as it goes down. */
-  body::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: -1;
-    height: 16rem;
-    background: radial-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 16px 16px;
-    mask-image: linear-gradient(#000, transparent);
-  }
-
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
@@ -64,6 +69,24 @@
     background: var(--color-ink);
     color: var(--color-paper);
   }
+}
+
+/* The winter sky: a pale morning on light pages, northern lights on dark ones. Snow.astro draws the flakes. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50rem 26rem at 85% -8%, var(--color-aurora-1), transparent 70%),
+    radial-gradient(46rem 24rem at 12% -4%, var(--color-aurora-2), transparent 70%),
+    linear-gradient(var(--color-sky), var(--color-paper) 75%);
+}
+
+.sky canvas {
+  color: var(--color-snow);
+  /* Fainter behind the text column, which on phones is the whole width. */
+  mask-image: linear-gradient(to right, #000, rgb(0 0 0 / 0.4) calc(50% - 20rem) calc(50% + 20rem), #000);
 }
 
 /* The theme switch shows a sun on dark pages and a moon on light ones. */

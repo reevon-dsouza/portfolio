@@ -1,6 +1,6 @@
 ---
 /**
- * Pixel art at the end of the page: a black cat you can pet.
+ * Pixel art at the end of the page: a black cat in a red scarf, sitting in the snow, that you can pet.
  * Its eyes follow the pointer and it blinks. While the pointer is on it, it closes its
  * eyes and blushes; every stroke sends up a heart and adds to the counter.
  *
@@ -9,7 +9,7 @@
  */
 import { pixelArt } from '../data/resume';
 
-// K the cat's coat, P pink, Y yellow. The two 3 × 3 yellow squares are the eyes.
+// K the cat's coat, P pink, Y yellow, R red scarf. The two 3 × 3 yellow squares are the eyes.
 const cat = [
   '....KK...........KK....',
   '....KKK.........KKK....',
@@ -21,10 +21,10 @@ const cat = [
   '.K..KKYYYKKKKKYYYKK..K.',
   '..KKKKKKKKKPKKKKKKKKK..',
   '.K..KKKKKKKKKKKKKKK..K.',
-  '.....KKKKKKKKKKKKK.....',
-  '.....KKKKKKKKKKKKK..KK.',
-  '....KKKKKKKKKKKKKKK..KK',
-  '....KKKKKKKKKKKKKKK...K',
+  '.....RRRRRRRRRRRRR.....',
+  '.....RRRRRRRRRRRRR..KK.',
+  '....KKKRRRKKKKKKKKK..KK',
+  '....KKKRRRKKKKKKKKK...K',
   '....KKKKKKKKKKKKKKK..KK',
   '....KKKKKKKKKKKKKKKKKK.',
   '....KKKKK.KKKKK.KKKK...',
@@ -32,11 +32,11 @@ const cat = [
 const heart = ['.P.P.', 'PPPPP', 'PPPPP', '.PPP.', '..P..'];
 
 // Tailwind needs the class names written out in full.
-const fills: Record<string, string> = { K: 'fill-cat', P: 'fill-pink', Y: 'fill-yellow' };
+const fills: Record<string, string> = { K: 'fill-cat', P: 'fill-pink', Y: 'fill-yellow', R: 'fill-red' };
 
-// The drawing is 40 × 26 pixels: the cat stands on the ground line, with room above for hearts.
+// The drawing is 40 × 25 pixels: the cat stands on its bottom edge, with room above for hearts.
 const width = 40;
-const height = 26;
+const height = 25;
 const x0 = 8;
 const y0 = 8;
 
@@ -76,7 +76,6 @@ const pixels = (rows: string[], dx: number, dy: number) =>
         <rect x={x0 + 17} y={y0 + 8} width="1" height="1" class="fill-pink" />
       </g>
     </g>
-    <rect x="0" y={height - 1} width={width} height="1" class="fill-line" />
   </svg>
   <p hidden class="mt-4">{pixelArt.pets}: <span data-pets>0</span> · {pixelArt.hint}</p>
 </div>
