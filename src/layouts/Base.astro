@@ -41,7 +41,9 @@ const personSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- A blocking file, not an inline script: it must run before first paint and the CSP allows it as 'self'. -->
+    <script is:inline src="/theme.js"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -62,15 +64,15 @@ const personSchema = {
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Only the heading font is preloaded: it's the biggest thing on the first screen. -->
-    <Font cssVariable="--font-archivo" preload />
-    <Font cssVariable="--font-jetbrains" />
+    <Font cssVariable="--font-space-grotesk" preload />
+    <Font cssVariable="--font-inter" />
 
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
   </head>
   <body class="min-h-dvh antialiased">
     <a
       href="#main"
-      class="press sr-only bg-yellow px-4 py-2 font-mono text-sm font-bold focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+      class="sr-only rounded-full bg-ink text-sm font-medium text-paper focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:top-4 focus:left-4 focus:z-50"
     >
       Skip to content
     </a>

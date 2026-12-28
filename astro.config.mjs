@@ -12,6 +12,8 @@ export default defineConfig({
   // Static HTML only: no server code, nothing to hack at runtime.
   output: 'static',
   integrations: [sitemap()],
+  // Astro's local-only toolbar sits on top of the site's own icon bar.
+  devToolbar: { enabled: false },
   // No Markdown code blocks on this site. Turning the highlighter off avoids its
   // inline styles, which a strict Content-Security-Policy would block.
   markdown: { syntaxHighlight: false },
@@ -22,16 +24,14 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Archivo',
-      cssVariable: '--font-archivo',
+      name: 'Space Grotesk',
+      cssVariable: '--font-space-grotesk',
       fallbacks: ['Arial', 'sans-serif'],
       options: {
         variants: [
           {
-            // This file has both a weight axis (100–900) and a width axis (62–125%).
-            src: ['@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2'],
-            weight: '100 900',
-            stretch: '62% 125%',
+            src: ['@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2'],
+            weight: '300 700',
             style: 'normal',
           },
         ],
@@ -39,14 +39,14 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
-      name: 'JetBrains Mono',
-      cssVariable: '--font-jetbrains',
-      fallbacks: ['ui-monospace', 'monospace'],
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      fallbacks: ['Arial', 'sans-serif'],
       options: {
         variants: [
           {
-            src: ['@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'],
-            weight: '100 800',
+            src: ['@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'],
+            weight: '100 900',
             style: 'normal',
           },
         ],

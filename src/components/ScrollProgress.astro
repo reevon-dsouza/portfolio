@@ -1,0 +1,22 @@
+---
+/** The thin gradient line along the top that fills up as you scroll. Without JavaScript it stays empty. */
+---
+
+<div
+  data-progress
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-x-0 top-0 z-40 h-1 origin-left scale-x-0 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"
+>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]')!;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.scale = `${max > 0 ? Math.min(Math.max(scrollY / max, 0), 1) : 0} 1`;
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  // Opening a job or project makes the page longer without a scroll.
+  new ResizeObserver(update).observe(document.body);
+</script>

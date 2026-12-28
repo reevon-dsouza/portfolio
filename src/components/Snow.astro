@@ -1,0 +1,144 @@
+---
+/**
+ * The winter sky behind the page, and the snow falling through it: tiny far flakes, six-armed
+ * crystals that turn as they fall, and a few big out-of-focus ones up close. Decorative only.
+ */
+---
+
+<div class="sky" aria-hidden="true"><canvas data-snow class="size-full"></canvas></div>
+
+<script>
+  type Flake = { x: number; y: number; depth: number; size: number; alpha: number; sprite: number; turn: number; spin: number; phase: number };
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-snow]')!;
+  const ctx = canvas.getContext('2d')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const random = (min: number, max: number) => min + Math.random() * (max - min);
+
+  // Side branches of each crystal's arms, as [distance along the arm, length], both relative to its radius.
+  const crystals = [
+    [[0.42, 0.3], [0.7, 0.2]],
+    [[0.3, 0.18], [0.55, 0.36], [0.8, 0.16]],
+    [[0.62, 0.34]],
+  ];
+  const spriteSize = 96;
+  const softSprite = crystals.length;
+  let sprites: HTMLCanvasElement[] = [];
+
+  // Every flake is a stamp of one of these small pictures, so each frame stays cheap.
+  function drawSprites() {
+    const color = getComputedStyle(canvas).color;
+    const make = (draw: (c: CanvasRenderingContext2D) => void) => {
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = spriteSize;
+      const c = sprite.getContext('2d')!;
+      c.translate(spriteSize / 2, spriteSize / 2);
+      c.fillStyle = c.strokeStyle = color;
+      draw(c);
+      return sprite;
+    };
+    const r = spriteSize / 2 - 4;
+    sprites = crystals.map((branches) =>
+      make((c) => {
+        c.lineCap = 'round';
+        c.lineWidth = 5;
+        c.beginPath();
+        for (let arm = 0; arm < 6; arm++) {
+          c.moveTo(0, 0);
+          c.lineTo(r, 0);
+          for (const [at, length] of branches) {
+            for (const side of [-1, 1]) {
+              c.moveTo(at * r, 0);
+              c.lineTo((at + length * 0.6) * r, side * length * 0.8 * r);
+            }
+          }
+          c.rotate(Math.PI / 3);
+        }
+        c.stroke();
+      }),
+    );
+    sprites.push(
+      make((c) => {
+        // Stacked faint circles make a soft edge (canvas blur doesn't work in Safari).
+        c.globalAlpha = 0.14;
+        for (let radius = 2; radius <= r; radius += 2) {
+          c.beginPath();
+          c.arc(0, 0, radius, 0, Math.PI * 2);
+          c.fill();
+        }
+      }),
+    );
+  }
+
+  let width = 0;
+  let height = 0;
+  let flakes: Flake[] = [];
+
+  function newFlake(): Flake {
+    const kind = Math.random();
+    const base = { x: random(0, width), y: random(0, height), turn: random(0, 6), spin: random(-0.5, 0.5), phase: random(0, 6) };
+    if (kind < 0.55) return { ...base, depth: random(0.15, 0.4), size: random(3, 6), alpha: random(0.5, 0.9), sprite: softSprite };
+    if (kind < 0.93) return { ...base, depth: random(0.45, 0.8), size: random(11, 24), alpha: random(0.5, 0.95), sprite: Math.floor(random(0, softSprite)) };
+    return { ...base, depth: 1, size: random(28, 46), alpha: random(0.14, 0.26), sprite: softSprite };
+  }
+
+  function resize() {
+    const scale = Math.min(devicePixelRatio, 2);
+    // Phones resize the window whenever the address bar hides: keep the flakes unless the width changed.
+    const refill = canvas.clientWidth !== width;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    ctx.scale(scale, scale);
+    if (refill) flakes = Array.from({ length: Math.min(130, Math.round((width * height) / 9000)) }, newFlake);
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    for (const f of flakes) {
+      ctx.save();
+      ctx.globalAlpha = f.alpha;
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.turn);
+      ctx.drawImage(sprites[f.sprite], -f.size / 2, -f.size / 2, f.size, f.size);
+      ctx.restore();
+    }
+  }
+
+  const wrap = (value: number, max: number) => ((((value + 50) % (max + 100)) + max + 100) % (max + 100)) - 50;
+  let last = 0;
+  let lastScroll = scrollY;
+
+  function frame(now: number) {
+    if (still.matches) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const t = now / 1000;
+    const wind = Math.sin(t / 7) * 14 + Math.sin(t / 2.7) * 5;
+    // Near flakes move more than far ones while scrolling, which gives the scene its depth.
+    const scrolled = scrollY - lastScroll;
+    lastScroll = scrollY;
+    for (const f of flakes) {
+      f.x = wrap(f.x + (wind + Math.sin(t + f.phase) * 12) * f.depth * dt, width);
+      f.y = wrap(f.y + (12 + 48 * f.depth) * dt - scrolled * f.depth * 0.35, height);
+      f.turn += f.spin * dt;
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function recolor() {
+    drawSprites();
+    draw();
+  }
+
+  drawSprites();
+  resize();
+  addEventListener('resize', resize);
+  new MutationObserver(recolor).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  still.addEventListener('change', () => requestAnimationFrame(frame));
+  requestAnimationFrame(frame);
+</script>

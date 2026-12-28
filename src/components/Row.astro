@@ -1,0 +1,35 @@
+---
+/** One slim line with a logo or initial in a circle: a job or a school. Extra lines go in the slot. */
+interface Props {
+  title: string;
+  subtitle: string;
+  period: string;
+  logo?: string;
+}
+
+const { title, subtitle, period, logo } = Astro.props;
+---
+
+<div class="flex min-w-0 grow gap-4">
+  {
+    logo ? (
+      // Always on white: logos are usually drawn for it and can vanish on dark.
+      <img src={logo} alt="" width="44" height="44" loading="lazy" class="size-11 shrink-0 rounded-full border border-line bg-white object-contain p-0.5" />
+    ) : (
+      <span
+        aria-hidden="true"
+        class="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-soft font-display font-bold"
+      >
+        {title[0]}
+      </span>
+    )
+  }
+  <div class="min-w-0 grow">
+    <div class="sm:flex sm:justify-between sm:gap-6">
+      <h3 class="font-display leading-snug font-bold">{title}</h3>
+      <p class="shrink-0 text-sm leading-relaxed text-muted tabular-nums">{period}</p>
+    </div>
+    <p class="text-sm leading-relaxed">{subtitle}</p>
+    <slot />
+  </div>
+</div>

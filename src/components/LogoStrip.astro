@@ -1,0 +1,46 @@
+---
+/**
+ * Two rows of skill logos drifting in opposite directions; they pause under the pointer.
+ * Logos come from Simple Icons at build time, matched by name to the skills in resume.ts.
+ * Skills without a logo there (RAG, SQL…) are skipped: the full list is right below, which is
+ * also why this strip is hidden from screen readers.
+ */
+import * as simpleIcons from 'simple-icons';
+import { skills } from '../data/resume';
+
+// Only needed where the skill's name differs from the logo's name.
+const aliases: Record<string, string> = {
+  Java: 'OpenJDK',
+  MCP: 'Model Context Protocol',
+  'Claude API': 'Claude',
+  'Gemini API': 'Google Gemini',
+};
+
+const byTitle = new Map(Object.values(simpleIcons).map((icon) => [icon.title.toLowerCase(), icon.path]));
+const logos = skills
+  .flatMap((group) => group.items)
+  .flatMap((name) => {
+    const path = byTitle.get((aliases[name] ?? name).toLowerCase());
+    return path ? [{ name, path }] : [];
+  });
+const half = Math.ceil(logos.length / 2);
+const rows = [logos.slice(0, half), logos.slice(half)];
+---
+
+<div aria-hidden="true" class="logo-strip space-y-8 overflow-hidden">
+  {
+    rows.map((row) => (
+      <div class="logo-row flex w-max">
+        {/* Each row is drawn twice, so it can loop without a visible seam. */}
+        {[...row, ...row].map(({ name, path }) => (
+          <div class="flex w-28 shrink-0 flex-col items-center gap-2 text-muted transition-colors hover:text-ink">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="size-9">
+              <path d={path} />
+            </svg>
+            <span class="text-[0.8125rem] whitespace-nowrap">{name}</span>
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
