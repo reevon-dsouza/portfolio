@@ -86,7 +86,7 @@
 .sky canvas {
   color: var(--color-snow);
   /* Fainter behind the text column, which on phones is the whole width. */
-  mask-image: linear-gradient(to right, #000, rgb(0 0 0 / 0.4) calc(50% - 20rem) calc(50% + 20rem), #000);
+  mask-image: linear-gradient(to right, #000, rgb(0 0 0 / 0.2) calc(50% - 20rem) calc(50% + 20rem), #000);
 }
 
 /* The theme switch shows a sun on dark pages and a moon on light ones. */

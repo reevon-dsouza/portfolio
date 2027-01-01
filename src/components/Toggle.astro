@@ -1,0 +1,16 @@
+---
+/** The text and arrow inside a <summary>. The <details> needs the `group` class. */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-1 text-sm text-accent">
+  <span class="group-open:hidden">{label}</span>
+  <span class="hidden group-open:inline">Show less</span>
+  <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m6 9 6 6 6-6"></path>
+  </svg>
+</span>
